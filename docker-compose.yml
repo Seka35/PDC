@@ -11,9 +11,7 @@ services:
       SESSION_SECRET: ${SESSION_SECRET:-}
       SHOP_NAME: ${SHOP_NAME:-PDC QUIMPER}
       SHOP_TAGLINE: ${SHOP_TAGLINE:-QUIMPER · DISCRET · RAPIDE}
-      SNAPCHAT_URL: ${SNAPCHAT_URL:-https://www.snapchat.com/add/ton_snap}
-      WHATSAPP_URL: ${WHATSAPP_URL:-https://wa.me/33600000000}
-      TELEGRAM_URL: ${TELEGRAM_URL:-https://t.me/ton_telegram}
+      TELEGRAM_URL: ${TELEGRAM_URL:-https://t.me/+cC_oGPZC_Y5mMDI0}
       LEGAL_NOTICE: ${LEGAL_NOTICE:-18+ uniquement. Contact privé.}
       DELIVERY_CITY: ${DELIVERY_CITY:-Quimper}
       DELIVERY_FEE: ${DELIVERY_FEE:-10}

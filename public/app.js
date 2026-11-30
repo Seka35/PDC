@@ -38,13 +38,9 @@
   const deliveryToggle = document.getElementById("delivery-toggle");
   const deliveryPlaceWrap = document.getElementById("delivery-place-wrap");
   const deliveryPlaceInput = document.getElementById("delivery-place");
-  const snapSubEl = document.getElementById("snap-sub");
-  const linkSnap = document.getElementById("link-snap");
-  const linkWa = document.getElementById("link-wa");
+  const tgSubEl = document.getElementById("tg-sub");
   const linkTg = document.getElementById("link-tg");
 
-  let baseSnap = document.body.dataset.snap || "#";
-  let baseWa = document.body.dataset.wa || "#";
   let baseTg = document.body.dataset.tg || "#";
   let deliveryCity = document.body.dataset.deliveryCity || "Quimper";
   let deliveryFee = Number(document.body.dataset.deliveryFee) || 10;
@@ -431,10 +427,7 @@
       renderPresets(p);
     } else {
       renderCartItems();
-      const msg = buildOrderMessage();
-      linkSnap.href = baseSnap;
-      linkWa.href = withQueryText(baseWa, msg);
-      linkTg.href = withQueryText(baseTg, msg);
+      if (linkTg) linkTg.href = baseTg;
     }
     renderCartBar();
   }
@@ -517,7 +510,7 @@
     if (sheetCheckoutEl) sheetCheckoutEl.hidden = false;
     if (sheetSendEl) sheetSendEl.hidden = true;
     if (btnAddCart) btnAddCart.hidden = true;
-    if (snapSubEl) snapSubEl.textContent = "Copie le message & envoie au fournisseur";
+    if (tgSubEl) tgSubEl.textContent = "Copie ta commande — colle-la dans le chat";
 
     updateState();
     openModal();
@@ -662,8 +655,6 @@
   function applyConfig(data) {
     if (data.settings) {
       const s = data.settings;
-      if (s.snapchat_url) baseSnap = s.snapchat_url;
-      if (s.whatsapp_url) baseWa = s.whatsapp_url;
       if (s.telegram_url) baseTg = s.telegram_url;
       if (s.delivery_city) deliveryCity = s.delivery_city;
       if (s.delivery_fee !== undefined) deliveryFee = Number(s.delivery_fee) || 0;
@@ -775,11 +766,6 @@
 
   deliveryPlaceInput?.addEventListener("input", () => {
     saveBag();
-    if (mode === "cart") {
-      const msg = buildOrderMessage();
-      linkWa.href = withQueryText(baseWa, msg);
-      linkTg.href = withQueryText(baseTg, msg);
-    }
   });
 
   // Parallax léger sur l'image de fond
@@ -793,14 +779,14 @@
     window.addEventListener("pointermove", (e) => moveBg(e.clientX, e.clientY), { passive: true });
   }
 
-  linkSnap?.addEventListener("click", () => {
+  linkTg?.addEventListener("click", () => {
     playTone(720, 0.045);
     const msg = buildOrderMessage();
     navigator.clipboard?.writeText(msg).catch(() => {});
-    if (snapSubEl) {
-      snapSubEl.textContent = "Message copié ! Colle-le sur Snap";
+    if (tgSubEl) {
+      tgSubEl.textContent = "Message copié ! Colle-le sur Telegram";
       setTimeout(() => {
-        if (snapSubEl) snapSubEl.textContent = "Copie le message & envoie au fournisseur";
+        if (tgSubEl) tgSubEl.textContent = "Copie ta commande — colle-la dans le chat";
       }, 2500);
     }
   });

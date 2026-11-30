@@ -157,34 +157,10 @@
     openModal(modalShop);
   });
 
-  function extractSnap(url) {
-    return String(url || "").replace(/^https?:\/\/(www\.)?snapchat\.com\/add\//i, "").replace(/^@/, "").trim();
-  }
-
-  function buildSnapUrl(val) {
-    const clean = String(val || "").trim();
-    if (!clean) return "#";
-    if (/^https?:\/\//i.test(clean)) return clean;
-    return `https://www.snapchat.com/add/${encodeURIComponent(clean.replace(/^@/, ""))}`;
-  }
-
-  function extractWa(url) {
-    return String(url || "").replace(/^https?:\/\/(www\.)?wa\.me\//i, "").trim();
-  }
-
-  function buildWaUrl(val) {
-    const clean = String(val || "").trim();
-    if (!clean) return "#";
-    if (/^https?:\/\//i.test(clean)) return clean;
-    let digits = clean.replace(/[\s.\-()]/g, "").replace(/^\+/, "");
-    if (digits.startsWith("0") && digits.length === 10) {
-      digits = "33" + digits.slice(1);
-    }
-    return `https://wa.me/${digits}`;
-  }
-
   function extractTg(url) {
-    return String(url || "").replace(/^https?:\/\/(www\.)?t\.me\//i, "").replace(/^@/, "").trim();
+    const u = String(url || "").trim();
+    if (/^https?:\/\/(www\.)?t\.me\/\+/i.test(u)) return u;
+    return u.replace(/^https?:\/\/(www\.)?t\.me\//i, "").replace(/^@/, "").trim();
   }
 
   function buildTgUrl(val) {
@@ -197,8 +173,6 @@
   document.getElementById("open-social-modal")?.addEventListener("click", () => {
     const s = state.settings || {};
     formSocial.elements.shop_tagline.value = s.shop_tagline || "";
-    formSocial.elements.snapchat_handle.value = extractSnap(s.snapchat_url);
-    formSocial.elements.whatsapp_phone.value = extractWa(s.whatsapp_url);
     formSocial.elements.telegram_handle.value = extractTg(s.telegram_url);
     formSocial.elements.legal_notice.value = s.legal_notice || "";
     statusSocial.textContent = "";
@@ -233,8 +207,6 @@
     const fd = new FormData(formSocial);
     const payload = {
       shop_tagline: fd.get("shop_tagline"),
-      snapchat_url: buildSnapUrl(fd.get("snapchat_handle")),
-      whatsapp_url: buildWaUrl(fd.get("whatsapp_phone")),
       telegram_url: buildTgUrl(fd.get("telegram_handle")),
       legal_notice: fd.get("legal_notice"),
     };

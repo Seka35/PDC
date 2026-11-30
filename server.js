@@ -65,7 +65,7 @@ function seedDatabase() {
     shop_tagline: process.env.SHOP_TAGLINE || "QUIMPER · DISCRET · RAPIDE",
     snapchat_url: process.env.SNAPCHAT_URL || "https://www.snapchat.com/add/ton_snap",
     whatsapp_url: process.env.WHATSAPP_URL || "https://wa.me/33600000000",
-    telegram_url: process.env.TELEGRAM_URL || "https://t.me/ton_telegram",
+    telegram_url: process.env.TELEGRAM_URL || "https://t.me/+cC_oGPZC_Y5mMDI0",
     legal_notice: process.env.LEGAL_NOTICE || "18+ uniquement. Contact privé.",
     delivery_city: process.env.DELIVERY_CITY || "Quimper",
     delivery_fee: String(process.env.DELIVERY_FEE || "10"),

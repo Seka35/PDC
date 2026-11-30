@@ -13,8 +13,6 @@
   <link rel="stylesheet" href="/styles.css?v=43" />
 </head>
 <body
-  data-snap="__SNAPCHAT_URL__"
-  data-wa="__WHATSAPP_URL__"
   data-tg="__TELEGRAM_URL__"
   data-delivery-city="__DELIVERY_CITY__"
   data-delivery-fee="__DELIVERY_FEE__"
@@ -150,30 +148,14 @@
       </div>
 
       <div class="sheet-send" id="sheet-send" hidden>
-        <p class="sheet-help">Envoie la commande à ton fournisseur.</p>
+        <p class="sheet-help">Ta commande est copiée automatiquement : tu n’as plus qu’à la coller dans Telegram.</p>
 
         <div class="sheet-actions">
-          <a class="sheet-btn snap" id="link-snap" href="#" target="_blank" rel="noopener noreferrer">
-            <img src="/social/snapchat.png?v=10" alt="" width="44" height="44" />
-            <span>
-              <strong>Snapchat</strong>
-              <small id="snap-sub">Copie le message &amp; envoie au fournisseur</small>
-            </span>
-            <em>GO</em>
-          </a>
-          <a class="sheet-btn wa" id="link-wa" href="#" target="_blank" rel="noopener noreferrer">
-            <img src="/social/wa.png?v=10" alt="" width="44" height="44" />
-            <span>
-              <strong>WhatsApp</strong>
-              <small>Message prêt pour ton fournisseur</small>
-            </span>
-            <em>GO</em>
-          </a>
           <a class="sheet-btn tg" id="link-tg" href="#" target="_blank" rel="noopener noreferrer">
             <img src="/social/tg.png?v=10" alt="" width="44" height="44" />
             <span>
               <strong>Telegram</strong>
-              <small>Direct avec ton fournisseur</small>
+              <small id="tg-sub">Copie ta commande — colle-la dans le chat</small>
             </span>
             <em>GO</em>
           </a>
@@ -184,6 +166,6 @@
     </div>
   </div>
 
-  <script src="/app.js?v=32"></script>
+  <script src="/app.js?v=34"></script>
 </body>
 </html>
