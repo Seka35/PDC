@@ -157,7 +157,7 @@ function seedDatabase() {
       },
       {
         slug: "ganja",
-        name: "GANJA",
+        name: "WEED",
         image: "/images/ganja.webp",
         color_class: "ganja",
         is_span: 1,

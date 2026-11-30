@@ -43,8 +43,8 @@ body {
   position: absolute;
   inset: 0;
   background: url("/images/bg.webp") center center / cover no-repeat;
-  opacity: 0.85;
-  filter: saturate(1.1) contrast(1.05);
+  opacity: 1;
+  filter: saturate(1.12) contrast(1.06);
   transform: scale(1.06);
   transition: transform 0.25s ease-out;
   will-change: transform;
@@ -106,13 +106,13 @@ body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 80% 70% at 50% 40%, transparent 35%, rgba(5, 2, 10, 0.5) 100%);
+    radial-gradient(ellipse 90% 80% at 50% 45%, transparent 60%, rgba(5, 2, 10, 0.18) 100%);
 }
 
 .bg-noise {
   position: absolute;
   inset: 0;
-  opacity: 0.12;
+  opacity: 0.05;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
@@ -145,7 +145,7 @@ body {
 
 .card-glow {
   position: absolute;
-  inset: 4% 0;
+  inset: clamp(6.6rem, 16svh, 8.6rem) 0 4%;
   border-radius: 1.4rem;
   background: linear-gradient(145deg, rgba(255, 45, 149, 0.22), rgba(0, 240, 255, 0.12), rgba(255, 213, 106, 0.1));
   filter: blur(22px);
@@ -155,18 +155,18 @@ body {
 
 .card-shine {
   position: absolute;
-  inset: 3% 0;
+  inset: clamp(6.6rem, 16svh, 8.6rem) 0 3%;
   border-radius: 1.35rem;
   border: 1px solid transparent;
   background:
-    linear-gradient(rgba(8, 4, 16, 0.28), rgba(8, 4, 16, 0.34)) padding-box,
+    linear-gradient(rgba(8, 4, 16, 0.06), rgba(8, 4, 16, 0.12)) padding-box,
     linear-gradient(135deg, rgba(255, 213, 106, 0.85), rgba(255, 45, 149, 0.7), rgba(0, 240, 255, 0.65), rgba(255, 213, 106, 0.85)) border-box;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.04) inset,
     0 25px 60px rgba(0, 0, 0, 0.45),
     0 0 40px rgba(255, 45, 149, 0.18);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   z-index: -1;
   pointer-events: none;
   animation: borderShift 8s linear infinite;
@@ -360,25 +360,25 @@ body {
 }
 
 .grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
   padding: 0 0.15rem;
 }
 
 .item {
   position: relative;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
-  min-height: clamp(3.6rem, 10svh, 4.8rem);
-  padding: 0.5rem 0.35rem;
-  border-radius: 0.65rem;
+  justify-content: space-between;
+  gap: 0.9rem;
+  min-height: 4.8rem;
+  padding: 0.5rem 0.95rem 0.5rem 0.6rem;
+  border-radius: 0.85rem;
   overflow: hidden;
   background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
+    linear-gradient(160deg, rgba(16, 8, 32, 0.66), rgba(10, 5, 22, 0.55));
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
     0 8px 20px rgba(0, 0, 0, 0.28),
@@ -387,11 +387,12 @@ body {
   cursor: pointer;
   font: inherit;
   color: inherit;
+  text-align: left;
   width: 100%;
   appearance: none;
   -webkit-appearance: none;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
-  animation: cardEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: cardEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .item:nth-child(1) { animation-delay: 0.04s; }
@@ -435,26 +436,58 @@ body {
 }
 
 .item.span {
-  grid-column: 1 / -1;
-  width: 52%;
-  justify-self: center;
+  width: 100%;
 }
 
 .item-img {
   position: relative;
-  width: clamp(3.2rem, 13vw, 4.4rem);
-  height: clamp(3.2rem, 13vw, 4.4rem);
+  width: clamp(4.2rem, 16vw, 5rem);
+  height: clamp(4.2rem, 16vw, 5rem);
   object-fit: cover;
-  border-radius: 0.55rem;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+  border-radius: 0.65rem;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.55));
+}
+
+.item-info {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.15rem;
+  max-width: calc(100% - 9.5rem);
+  pointer-events: none;
 }
 
 .item strong {
   position: relative;
   font-family: var(--display);
-  font-size: clamp(0.82rem, 3.3vw, 0.98rem);
-  letter-spacing: 0.08em;
+  font-size: clamp(1.15rem, 4.5vw, 1.35rem);
+  letter-spacing: 0.06em;
+  line-height: 1.05;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.item-sub {
+  font-family: var(--tech);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(255, 247, 251, 0.72);
+}
+
+.item-arrow-img {
+  position: relative;
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
+  border-radius: 0.45rem;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.35));
 }
 
 .delivery-note {
@@ -524,20 +557,20 @@ body {
 }
 
 .item-bag-qty {
-  position: absolute;
+  position: relative;
   z-index: 2;
-  top: 0.4rem;
-  left: 0.45rem;
-  padding: 0.14rem 0.42rem;
+  margin-left: auto;
+  padding: 0.2rem 0.55rem;
   border-radius: 999px;
   background: rgba(0, 240, 255, 0.2);
   border: 1px solid rgba(0, 240, 255, 0.65);
   box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
   color: var(--cyan);
   font-family: var(--tech);
-  font-size: 0.56rem;
+  font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.04em;
+  flex-shrink: 0;
 }
 
 @keyframes cardEnter {
@@ -655,9 +688,6 @@ body {
   .cta:hover {
     transform: translateY(-3px);
     border-color: rgba(255, 213, 106, 0.55);
-  }
-  .item:hover {
-    transform: translateY(-2px);
   }
 }
 
@@ -920,12 +950,12 @@ body.has-cart .card {
   bottom: max(0.8rem, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 90;
-  width: min(calc(100% - 1.4rem), 23.5rem);
+  width: min(calc(100% - 1.2rem), 24rem);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 3.15rem;
-  padding: 0.78rem 1rem;
+  min-height: 4rem;
+  padding: 0.65rem 1.15rem;
   border-radius: 0.95rem;
   border: 0;
   overflow: hidden;
@@ -994,28 +1024,28 @@ body.has-cart .card {
 .cart-bar-left {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.75rem;
 }
 
 .cart-bar-icon {
-  width: 1.9rem;
-  height: 1.9rem;
-  border-radius: 0.45rem;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 0.55rem;
   object-fit: cover;
-  filter: drop-shadow(0 0 8px rgba(255, 45, 149, 0.45));
+  filter: drop-shadow(0 0 10px rgba(255, 45, 149, 0.5));
 }
 
 .cart-bar-left span {
   font-family: var(--tech);
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: 0.85rem;
+  font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .cart-bar-total {
   font-family: var(--display);
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   letter-spacing: 0.04em;
   color: var(--gold);
   text-shadow: 0 0 12px rgba(255, 213, 106, 0.45);
@@ -1024,7 +1054,7 @@ body.has-cart .card {
 .bag-toast {
   position: fixed;
   left: 50%;
-  bottom: calc(4.6rem + env(safe-area-inset-bottom));
+  bottom: calc(5.5rem + env(safe-area-inset-bottom));
   transform: translate(-50%, 16px) scale(0.92);
   z-index: 95;
   padding: 0.48rem 0.95rem;
@@ -1098,10 +1128,10 @@ body.has-cart .card {
 .btn-neon-orbit {
   position: relative;
   width: 100%;
-  min-height: 3.15rem;
-  padding: 0.95rem 1.1rem;
+  min-height: 3.75rem;
+  padding: 1.05rem 1.2rem;
   border: 0;
-  border-radius: 0.85rem;
+  border-radius: 0.9rem;
   overflow: hidden;
   background: transparent;
   box-shadow:
@@ -1109,7 +1139,7 @@ body.has-cart .card {
     0 0 20px rgba(0, 240, 255, 0.18);
   color: var(--ink);
   font-family: var(--tech);
-  font-size: 0.78rem;
+  font-size: 0.86rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;

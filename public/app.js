@@ -113,7 +113,7 @@
       tiers: [{ qty: 5, price: 40 }, { qty: 10, price: 80 }], note: "Prix non dégressif",
     },
     ganja: {
-      slug: "ganja", name: "GANJA", image: "/images/ganja.webp", color_class: "ganja", is_span: true, status: "online",
+      slug: "ganja", name: "WEED", image: "/images/ganja.webp", color_class: "ganja", is_span: true, status: "online",
       min_qty: 1, step_qty: 1, max_qty: 50, presets: [1, 2, 3, 5],
       tiers: [{ qty: 1, price: 20 }], note: "",
     },
@@ -212,16 +212,19 @@
     document.querySelectorAll(".item[data-product]").forEach((btn) => {
       const slug = btn.dataset.product;
       const item = cart.find((c) => c.key === slug);
+      const arrow = btn.querySelector(".item-arrow-img");
       let badge = btn.querySelector(".item-bag-qty");
       if (item && item.qty > 0) {
+        if (arrow) arrow.hidden = true;
         if (!badge) {
           badge = document.createElement("span");
           badge.className = "item-bag-qty";
           btn.appendChild(badge);
         }
         badge.textContent = `${item.qty}g`;
-      } else if (badge) {
-        badge.remove();
+      } else {
+        if (arrow) arrow.hidden = false;
+        if (badge) badge.remove();
       }
     });
   }
@@ -558,16 +561,35 @@
       img.alt = p.name;
       img.decoding = "async";
 
+      const info = document.createElement("div");
+      info.className = "item-info";
+
       const strong = document.createElement("strong");
       strong.textContent = p.name;
+      info.appendChild(strong);
 
-      btn.append(img, strong);
+      if (Array.isArray(p.tiers) && p.tiers.length > 0) {
+        const sub = document.createElement("span");
+        sub.className = "item-sub";
+        const first = p.tiers[0];
+        sub.textContent = `Dès ${first.price}€ · ${first.qty}g`;
+        info.appendChild(sub);
+      }
+
+      btn.append(img, info);
       if (isRupture) {
         const badge = document.createElement("span");
         badge.className = "rupture-stamp";
         badge.textContent = "RUPTURE";
         btn.appendChild(badge);
       } else {
+        const arrowImg = document.createElement("img");
+        arrowImg.className = "item-arrow-img";
+        arrowImg.src = "/images/arrow.webp";
+        arrowImg.alt = "";
+        arrowImg.decoding = "async";
+        arrowImg.onerror = () => arrowImg.remove();
+        btn.appendChild(arrowImg);
         btn.addEventListener("click", () => openProductSheet(p.slug));
       }
       gridEl.appendChild(btn);
@@ -611,7 +633,7 @@
   renderCartBar();
 
   document.querySelectorAll(".item[data-product]").forEach((btn) => {
-    const slugMap = { "COCAÏNE": "coke", "KÉTAMINE": "keto", "JAUNE": "jaune", "FILTRER": "filtrer", "GANJA": "ganja" };
+    const slugMap = { "COCAÏNE": "coke", "KÉTAMINE": "keto", "JAUNE": "jaune", "FILTRER": "filtrer", "WEED": "ganja", "GANJA": "ganja" };
     if (slugMap[btn.dataset.product]) btn.dataset.product = slugMap[btn.dataset.product];
   });
   bindGridButtons();
