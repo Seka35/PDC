@@ -11,6 +11,12 @@ SNAPCHAT_URL="${SNAPCHAT_URL:-https://www.snapchat.com/add/ton_snap}"
 WHATSAPP_URL="${WHATSAPP_URL:-https://wa.me/33600000000}"
 TELEGRAM_URL="${TELEGRAM_URL:-https://t.me/ton_telegram}"
 LEGAL_NOTICE="${LEGAL_NOTICE:-18+ uniquement. Contact privé.}"
+DELIVERY_FEE="${DELIVERY_FEE:-10}"
+PRICE_COKE="${PRICE_COKE:-60}"
+PRICE_KETA="${PRICE_KETA:-40,70,100}"
+PRICE_JAUNE="${PRICE_JAUNE:-30,60}"
+PRICE_FILTRER="${PRICE_FILTRER:-40,80}"
+PRICE_GANJA="${PRICE_GANJA:-20}"
 
 # Escape for sed
 esc() { printf '%s' "$1" | sed -e 's/[\/&]/\\&/g'; }
@@ -23,6 +29,12 @@ sed \
   -e "s/__WHATSAPP_URL__/$(esc "$WHATSAPP_URL")/g" \
   -e "s/__TELEGRAM_URL__/$(esc "$TELEGRAM_URL")/g" \
   -e "s/__LEGAL_NOTICE__/$(esc "$LEGAL_NOTICE")/g" \
+  -e "s/__DELIVERY_FEE__/$(esc "$DELIVERY_FEE")/g" \
+  -e "s/__PRICE_COKE__/$(esc "$PRICE_COKE")/g" \
+  -e "s/__PRICE_KETA__/$(esc "$PRICE_KETA")/g" \
+  -e "s/__PRICE_JAUNE__/$(esc "$PRICE_JAUNE")/g" \
+  -e "s/__PRICE_FILTRER__/$(esc "$PRICE_FILTRER")/g" \
+  -e "s/__PRICE_GANJA__/$(esc "$PRICE_GANJA")/g" \
   "$TEMPLATE" > "$OUT"
 
 echo "✅ LP prête — $SHOP_NAME"

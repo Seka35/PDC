@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#05020a" />
-  <meta name="description" content="PDC QUIMPER" />
-  <title>PDC QUIMPER</title>
+  <meta name="description" content="__SHOP_NAME__" />
+  <title>__SHOP_NAME__</title>
   <link rel="icon" href="/images/logo.webp" type="image/webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,6 +16,8 @@
   data-snap="__SNAPCHAT_URL__"
   data-wa="__WHATSAPP_URL__"
   data-tg="__TELEGRAM_URL__"
+  data-delivery-city="__DELIVERY_CITY__"
+  data-delivery-fee="__DELIVERY_FEE__"
 >
   <div class="bg">
     <div class="bg-sun"></div>
@@ -43,8 +45,8 @@
     <section class="stash" aria-label="Produits">
       <h2><span>DISPO</span></h2>
       <p class="hint-tap">Tap un produit →</p>
-      <p class="delivery-note"><span>LIVRAISON</span> +10€ de frais hors Quimper</p>
-      <div class="grid">
+      <p class="delivery-note" id="delivery-note"><span>LIVRAISON</span> +__DELIVERY_FEE__€ de frais hors __DELIVERY_CITY__</p>
+      <div class="grid" id="product-grid">
         <button type="button" class="item coke" data-product="COCAÏNE" data-img="/images/coke.webp" data-price="60€ · 1g" data-note="Prix non dégressif">
           <img class="item-img" src="/images/coke.webp" alt="COCAÏNE" decoding="async" />
           <strong>COCAÏNE</strong>
@@ -146,7 +148,7 @@
 
       <label class="delivery-toggle">
         <input type="checkbox" id="delivery-toggle" />
-        <span class="delivery-label">Livraison hors Quimper <em>+10€</em></span>
+        <span class="delivery-label" id="delivery-toggle-label">Livraison hors __DELIVERY_CITY__ <em>+__DELIVERY_FEE__€</em></span>
         <span class="toggle-switch" aria-hidden="true"></span>
       </label>
 
@@ -188,6 +190,6 @@
     </div>
   </div>
 
-  <script src="/app.js?v=13"></script>
+  <script src="/app.js?v=15"></script>
 </body>
 </html>

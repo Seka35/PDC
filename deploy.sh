@@ -13,10 +13,11 @@ fi
 
 cd "${PROJECT_DIR}"
 
-# 1. Préparer .env si absent
+# 1. Préparer .env et dossier data SQLite si absents
+mkdir -p "${PROJECT_DIR}/data"
 if [[ ! -f .env && -f .env.example ]]; then
   cp .env.example .env
-  echo "ℹ️  .env créé depuis .env.example (pense à vérifier tes variables)."
+  echo "ℹ️  .env créé depuis .env.example — PENSE À CHANGER ADMIN_PASSWORD dans .env !"
 fi
 
 # Lire HTTP_PORT depuis .env si défini, sinon 8080

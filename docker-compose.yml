@@ -3,12 +3,22 @@ services:
     build: .
     restart: unless-stopped
     ports:
-      - "${HTTP_PORT:-8080}:80"
+      - "${HTTP_PORT:-8080}:3000"
+    volumes:
+      - ./data:/app/data
     environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-pdcquimper29}
+      SESSION_SECRET: ${SESSION_SECRET:-}
       SHOP_NAME: ${SHOP_NAME:-PDC QUIMPER}
       SHOP_TAGLINE: ${SHOP_TAGLINE:-QUIMPER · DISCRET · RAPIDE}
-      SHOP_HERO: ${SHOP_HERO:-Cocaïne, Kéta, Jaune, Filtrer, Ganja — passe en MP.}
       SNAPCHAT_URL: ${SNAPCHAT_URL:-https://www.snapchat.com/add/ton_snap}
       WHATSAPP_URL: ${WHATSAPP_URL:-https://wa.me/33600000000}
       TELEGRAM_URL: ${TELEGRAM_URL:-https://t.me/ton_telegram}
       LEGAL_NOTICE: ${LEGAL_NOTICE:-18+ uniquement. Contact privé.}
+      DELIVERY_CITY: ${DELIVERY_CITY:-Quimper}
+      DELIVERY_FEE: ${DELIVERY_FEE:-10}
+      PRICE_COKE: ${PRICE_COKE:-60}
+      PRICE_KETA: ${PRICE_KETA:-40,70,100}
+      PRICE_JAUNE: ${PRICE_JAUNE:-30,60}
+      PRICE_FILTRER: ${PRICE_FILTRER:-40,80}
+      PRICE_GANJA: ${PRICE_GANJA:-20}

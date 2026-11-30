@@ -1,16 +1,20 @@
-FROM nginx:1.27-alpine
+FROM node:22-alpine
 
-COPY public/ /usr/share/nginx/html/
-COPY public/index.html /usr/share/nginx/html/index.template.html
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY docker/entrypoint.sh /entrypoint.sh
+WORKDIR /app
 
-RUN chmod +x /entrypoint.sh \
-  && rm -f /usr/share/nginx/html/index.html
+RUN apk add --no-cache python3 make g++
 
-EXPOSE 80
+COPY package.json ./
+RUN npm install --omit=dev && apk del python3 make g++
+
+COPY server.js ./
+COPY public/ ./public/
+
+RUN mkdir -p /app/data
+
+EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
-  CMD wget -qO- http://127.0.0.1/ >/dev/null || exit 1
+  CMD wget -qO- http://127.0.0.1:3000/health >/dev/null || exit 1
 
-ENTRYPOINT ["/entrypoint.sh"]
+CMD ["node", "server.js"]

@@ -1,0 +1,247 @@
+:root {
+  --pink: #ff2d95;
+  --cyan: #00f0ff;
+  --gold: #ffd56a;
+  --ink: #fff7fb;
+  --display: "Anton", Impact, sans-serif;
+  --tech: "Orbitron", sans-serif;
+  --body: "Barlow", system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+body {
+  min-height: 100svh;
+  font-family: var(--body);
+  color: var(--ink);
+  background: #07030f;
+  padding: 1.2rem 0.9rem 3rem;
+}
+
+.adm-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255, 45, 149, 0.18), transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(0, 240, 255, 0.14), transparent 45%),
+    linear-gradient(180deg, #160928 0%, #06020c 100%);
+}
+
+.adm-wrap {
+  width: min(100%, 48rem);
+  margin: 0 auto;
+}
+
+.adm-card {
+  padding: 1.15rem;
+  border-radius: 1rem;
+  background: rgba(16, 8, 28, 0.85);
+  border: 1px solid rgba(255, 45, 149, 0.3);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+  margin-bottom: 1rem;
+}
+
+.adm-login {
+  max-width: 24rem;
+  margin: 4rem auto 0;
+  text-align: center;
+}
+
+.adm-logo {
+  width: 5.5rem;
+  height: auto;
+  margin-bottom: 0.6rem;
+}
+
+h1 {
+  font-family: var(--display);
+  font-size: 1.8rem;
+  letter-spacing: 0.06em;
+}
+
+h1 span { color: var(--cyan); }
+
+h2 {
+  font-family: var(--tech);
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  color: var(--gold);
+  margin-bottom: 0.85rem;
+}
+
+.adm-sub {
+  font-size: 0.82rem;
+  color: rgba(255, 247, 251, 0.6);
+  margin-bottom: 1rem;
+}
+
+.adm-login form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="url"],
+input[type="number"] {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--cyan);
+}
+
+.btn-primary {
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: linear-gradient(90deg, var(--pink), #b14fff);
+  color: #fff;
+  font-family: var(--tech);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.btn-ghost {
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  text-decoration: none;
+  font-family: var(--tech);
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.adm-err {
+  color: #ff6b81;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.adm-back {
+  display: inline-block;
+  margin-top: 0.9rem;
+  font-size: 0.8rem;
+  color: var(--cyan);
+  text-decoration: none;
+}
+
+.adm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.adm-header-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.adm-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.adm-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.adm-grid label.full {
+  grid-column: 1 / -1;
+}
+
+.adm-grid label span {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(255, 247, 251, 0.7);
+}
+
+.adm-row-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+}
+
+.adm-status {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--cyan);
+}
+
+.adm-prod-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.prod-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.prod-head-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.prod-head-left img {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.5rem;
+  object-fit: cover;
+}
+
+.prod-head-left strong {
+  font-family: var(--display);
+  font-size: 1.25rem;
+  letter-spacing: 0.05em;
+}
+
+.prod-enable {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.prod-enable input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--cyan);
+}
+
+@media (max-width: 600px) {
+  .adm-grid {
+    grid-template-columns: 1fr;
+  }
+}
