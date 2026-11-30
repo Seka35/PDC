@@ -301,7 +301,10 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-const indexTemplatePath = path.join(PUBLIC_DIR, "index.html");
+const indexTemplate = fs.readFileSync(
+  path.join(PUBLIC_DIR, "index.html"),
+  "utf8"
+);
 
 const app = express();
 app.use(express.json({ limit: "256kb" }));
@@ -312,7 +315,12 @@ app.get("/health", (_req, res) => {
 
 app.get("/", (_req, res) => {
   const settings = getSettings();
-  let html = fs.readFileSync(indexTemplatePath, "utf8");
+  const products = getProducts(true);
+  const inlineConfig = JSON.stringify({ settings, products }).replace(
+    /</g,
+    "\\u003c"
+  );
+  let html = indexTemplate;
   const replacements = {
     __SHOP_NAME__: escapeHtml(settings.shop_name || "PDC QUIMPER"),
     __SHOP_TAGLINE__: escapeHtml(settings.shop_tagline || ""),
@@ -322,6 +330,7 @@ app.get("/", (_req, res) => {
     __LEGAL_NOTICE__: escapeHtml(settings.legal_notice || ""),
     __DELIVERY_CITY__: escapeHtml(settings.delivery_city || "Quimper"),
     __DELIVERY_FEE__: escapeHtml(settings.delivery_fee || "10"),
+    "<!-- __PDC_CONFIG__ -->": `<script>window.__PDC_CONFIG__=${inlineConfig};</script>`,
   };
   for (const [token, val] of Object.entries(replacements)) {
     html = html.split(token).join(val);
@@ -504,7 +513,7 @@ app.put("/api/admin/products/:id", requireAdmin, (req, res) => {
 app.use(
   express.static(PUBLIC_DIR, {
     index: false,
-    maxAge: "1h",
+    maxAge: "7d",
   })
 );
 

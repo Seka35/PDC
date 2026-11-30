@@ -692,12 +692,16 @@
   });
   bindGridButtons();
 
-  fetch("/api/config", { cache: "no-store" })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((data) => {
-      if (data) applyConfig(data);
-    })
-    .catch(() => {});
+  if (window.__PDC_CONFIG__) {
+    applyConfig(window.__PDC_CONFIG__);
+  } else {
+    fetch("/api/config", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data) applyConfig(data);
+      })
+      .catch(() => {});
+  }
 
   shareBtn?.addEventListener("click", async () => {
     playTone(680, 0.04);
