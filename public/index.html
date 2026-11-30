@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Orbitron:wght@600;700;800&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20" />
+  <link rel="stylesheet" href="/styles.css?v=23" />
 </head>
 <body
   data-snap="__SNAPCHAT_URL__"
@@ -25,6 +25,7 @@
     <div class="bg-palm bg-palm-r"></div>
     <div class="bg-grid"></div>
     <div class="bg-vignette"></div>
+    <div class="bg-scanlines"></div>
     <div class="bg-noise"></div>
   </div>
 
@@ -37,14 +38,13 @@
         <img class="logo" src="/images/logo.webp" alt="PDC QUIMPER" decoding="async" />
       </div>
       <p class="tagline">__SHOP_TAGLINE__</p>
+      <div class="live-badge"><i aria-hidden="true"></i> DISPO 24/7</div>
       <div class="divider">
         <span></span><i>◆</i><span></span>
       </div>
     </header>
 
     <section class="stash" aria-label="Produits">
-      <h2><span>DISPO</span></h2>
-      <p class="hint-tap">Tap un produit →</p>
       <p class="delivery-note" id="delivery-note"><span>LIVRAISON</span> +__DELIVERY_FEE__€ de frais hors __DELIVERY_CITY__</p>
       <div class="grid" id="product-grid">
         <button type="button" class="item coke" data-product="COCAÏNE" data-img="/images/coke.webp" data-price="60€ · 1g" data-note="Prix non dégressif">
@@ -94,16 +94,16 @@
     <p class="legal">__LEGAL_NOTICE__</p>
   </main>
 
-  <!-- Barre panier flottante -->
+  <!-- Toast ajout au sac -->
+  <div class="bag-toast" id="bag-toast" hidden></div>
+
+  <!-- Barre sac flottante -->
   <button type="button" class="cart-bar" id="cart-bar" hidden>
     <span class="cart-bar-left">
-      <span class="cart-bar-dot" aria-hidden="true"></span>
-      <span id="cart-bar-label">Panier (0)</span>
+      <img class="cart-bar-icon" src="/images/cart.webp" alt="" />
+      <span id="cart-bar-label">Check mon sac (0)</span>
     </span>
-    <span class="cart-bar-right">
-      <strong id="cart-bar-total">0€</strong>
-      <em>VOIR →</em>
-    </span>
+    <strong class="cart-bar-total" id="cart-bar-total">0€</strong>
   </button>
 
   <!-- Bottom sheet commande -->
@@ -141,55 +141,57 @@
       <div class="sheet-cart" id="sheet-cart" hidden>
         <div class="cart-items" id="cart-items"></div>
         <div class="cart-total-row">
-          <span>TOTAL COMMANDE</span>
+          <span>TOTAL DU SAC</span>
           <strong id="cart-total-price">0€</strong>
         </div>
       </div>
 
-      <label class="delivery-toggle">
-        <input type="checkbox" id="delivery-toggle" />
-        <span class="delivery-label" id="delivery-toggle-label">Livraison hors __DELIVERY_CITY__ <em>+__DELIVERY_FEE__€</em></span>
-        <span class="toggle-switch" aria-hidden="true"></span>
-      </label>
+      <button type="button" class="btn-add-cart" id="btn-add-cart">+ Mettre dans le sac</button>
 
-      <button type="button" class="btn-add-cart" id="btn-add-cart">+ Ajouter au panier</button>
+      <div class="sheet-checkout" id="sheet-checkout" hidden>
+        <label class="delivery-toggle">
+          <input type="checkbox" id="delivery-toggle" />
+          <span class="delivery-label" id="delivery-toggle-label">Livraison hors __DELIVERY_CITY__ <em>+__DELIVERY_FEE__€</em></span>
+          <span class="toggle-switch" aria-hidden="true"></span>
+        </label>
 
-      <div class="msg-box">
-        <p class="msg-preview" id="msg-preview"></p>
-        <button type="button" class="btn-copy" id="btn-copy">Copier</button>
-      </div>
+        <div class="msg-box">
+          <p class="msg-preview" id="msg-preview"></p>
+          <button type="button" class="btn-copy" id="btn-copy">Copier</button>
+        </div>
 
-      <p class="sheet-help">Choisis ta quantité puis ton canal — message prêt automatiquement.</p>
+        <p class="sheet-help">Envoie la commande à ton fournisseur.</p>
 
-      <div class="sheet-actions">
-        <a class="sheet-btn snap" id="link-snap" href="#" target="_blank" rel="noopener noreferrer">
-          <img src="/social/snapchat.png?v=10" alt="" width="44" height="44" />
-          <span>
-            <strong>Snapchat</strong>
-            <small id="snap-sub">Copie le message &amp; ouvre Snap</small>
-          </span>
-          <em>GO</em>
-        </a>
-        <a class="sheet-btn wa" id="link-wa" href="#" target="_blank" rel="noopener noreferrer">
-          <img src="/social/wa.png?v=10" alt="" width="44" height="44" />
-          <span>
-            <strong>WhatsApp</strong>
-            <small>MP auto avec le produit</small>
-          </span>
-          <em>GO</em>
-        </a>
-        <a class="sheet-btn tg" id="link-tg" href="#" target="_blank" rel="noopener noreferrer">
-          <img src="/social/tg.png?v=10" alt="" width="44" height="44" />
-          <span>
-            <strong>Telegram</strong>
-            <small>Message direct</small>
-          </span>
-          <em>GO</em>
-        </a>
+        <div class="sheet-actions">
+          <a class="sheet-btn snap" id="link-snap" href="#" target="_blank" rel="noopener noreferrer">
+            <img src="/social/snapchat.png?v=10" alt="" width="44" height="44" />
+            <span>
+              <strong>Snapchat</strong>
+              <small id="snap-sub">Copie le message &amp; envoie au fournisseur</small>
+            </span>
+            <em>GO</em>
+          </a>
+          <a class="sheet-btn wa" id="link-wa" href="#" target="_blank" rel="noopener noreferrer">
+            <img src="/social/wa.png?v=10" alt="" width="44" height="44" />
+            <span>
+              <strong>WhatsApp</strong>
+              <small>Message prêt pour ton fournisseur</small>
+            </span>
+            <em>GO</em>
+          </a>
+          <a class="sheet-btn tg" id="link-tg" href="#" target="_blank" rel="noopener noreferrer">
+            <img src="/social/tg.png?v=10" alt="" width="44" height="44" />
+            <span>
+              <strong>Telegram</strong>
+              <small>Direct avec ton fournisseur</small>
+            </span>
+            <em>GO</em>
+          </a>
+        </div>
       </div>
     </div>
   </div>
 
-  <script src="/app.js?v=15"></script>
+  <script src="/app.js?v=20"></script>
 </body>
 </html>

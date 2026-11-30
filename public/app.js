@@ -21,7 +21,9 @@
   const cartBarEl = document.getElementById("cart-bar");
   const cartBarLabelEl = document.getElementById("cart-bar-label");
   const cartBarTotalEl = document.getElementById("cart-bar-total");
+  const bagToastEl = document.getElementById("bag-toast");
   const sheetCartEl = document.getElementById("sheet-cart");
+  const sheetCheckoutEl = document.getElementById("sheet-checkout");
   const cartItemsEl = document.getElementById("cart-items");
   const cartTotalPriceEl = document.getElementById("cart-total-price");
 
@@ -149,7 +151,7 @@
       subtotal += calcItemTotal(item.key, item.qty);
     });
     const total = subtotal + (isDeliveryChecked() ? deliveryFee : 0);
-    if (cartBarLabelEl) cartBarLabelEl.textContent = `Panier (${cart.length})`;
+    if (cartBarLabelEl) cartBarLabelEl.textContent = `Check mon sac (${cart.length})`;
     if (cartBarTotalEl) cartBarTotalEl.textContent = `${total}€`;
     cartBarEl.hidden = false;
     document.body.classList.add("has-cart");
@@ -233,22 +235,29 @@
 
     if (mode === "product") {
       const p = productsMap[currentProductKey] || { min_qty: 1, step_qty: 1, max_qty: 50, presets: [] };
-      const total = calcItemTotal(currentProductKey, currentQty) + (delivery ? deliveryFee : 0);
+      const total = calcItemTotal(currentProductKey, currentQty);
 
       if (qtyValEl) qtyValEl.textContent = `${currentQty}g`;
-      if (qtyPriceEl) qtyPriceEl.textContent = `${total}€`;
+      if (qtyPriceEl) {
+        const nextText = `${total}€`;
+        if (qtyPriceEl.textContent !== nextText) {
+          qtyPriceEl.textContent = nextText;
+          qtyPriceEl.classList.remove("is-flash");
+          void qtyPriceEl.offsetWidth;
+          qtyPriceEl.classList.add("is-flash");
+        }
+      }
       if (qtyMinusBtn) qtyMinusBtn.disabled = currentQty <= p.min_qty;
       if (qtyPlusBtn) qtyPlusBtn.disabled = currentQty >= p.max_qty;
       renderPresets(p);
     } else {
       renderCartItems();
+      const msg = buildOrderMessage();
+      if (msgPreviewEl) msgPreviewEl.textContent = msg;
+      linkSnap.href = baseSnap;
+      linkWa.href = withQueryText(baseWa, msg);
+      linkTg.href = withQueryText(baseTg, msg);
     }
-
-    const msg = buildOrderMessage();
-    if (msgPreviewEl) msgPreviewEl.textContent = msg;
-    linkSnap.href = baseSnap;
-    linkWa.href = withQueryText(baseWa, msg);
-    linkTg.href = withQueryText(baseTg, msg);
     renderCartBar();
   }
 
@@ -286,11 +295,12 @@
 
     if (qtyWrapEl) qtyWrapEl.hidden = false;
     if (sheetCartEl) sheetCartEl.hidden = true;
+    if (sheetCheckoutEl) sheetCheckoutEl.hidden = true;
     if (btnAddCart) {
       btnAddCart.hidden = false;
-      btnAddCart.textContent = "+ Ajouter au panier";
+      btnAddCart.textContent = "+ Mettre dans le sac";
     }
-    if (snapSubEl) snapSubEl.textContent = "Copie le message & ouvre Snap";
+    if (snapSubEl) snapSubEl.textContent = "Copie le message & envoie au fournisseur";
     if (btnCopy) btnCopy.textContent = "Copier";
 
     updateState();
@@ -301,21 +311,22 @@
     if (cart.length === 0) return;
     mode = "cart";
 
-    if (kickerEl) kickerEl.textContent = "PANIER";
-    titleEl.textContent = "TA COMMANDE";
+    if (kickerEl) kickerEl.textContent = "MON SAC";
+    titleEl.textContent = "DANS LE SAC";
     if (imgEl) {
       imgEl.onerror = () => {
         imgEl.onerror = null;
         imgEl.src = "/images/logo.webp";
       };
       imgEl.src = "/images/cart.webp";
-      imgEl.alt = "Panier";
+      imgEl.alt = "Mon sac";
     }
     if (pricingEl) pricingEl.hidden = true;
     if (qtyWrapEl) qtyWrapEl.hidden = true;
     if (sheetCartEl) sheetCartEl.hidden = false;
+    if (sheetCheckoutEl) sheetCheckoutEl.hidden = false;
     if (btnAddCart) btnAddCart.hidden = true;
-    if (snapSubEl) snapSubEl.textContent = "Copie le message & ouvre Snap";
+    if (snapSubEl) snapSubEl.textContent = "Copie le message & envoie au fournisseur";
     if (btnCopy) btnCopy.textContent = "Copier";
 
     updateState();
@@ -324,9 +335,33 @@
 
   function openModal() {
     sheet.hidden = false;
+    void sheet.offsetWidth;
     requestAnimationFrame(() => sheet.classList.add("is-open"));
     document.body.classList.add("sheet-open");
     if (navigator.vibrate) navigator.vibrate(12);
+  }
+
+  let toastTimer = null;
+  function showBagToast(text) {
+    if (!bagToastEl) return;
+    bagToastEl.textContent = text;
+    bagToastEl.hidden = false;
+    void bagToastEl.offsetWidth;
+    bagToastEl.classList.add("is-show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      bagToastEl.classList.remove("is-show");
+      setTimeout(() => {
+        if (!bagToastEl.classList.contains("is-show")) bagToastEl.hidden = true;
+      }, 260);
+    }, 1800);
+  }
+
+  function pulseCartBar() {
+    if (!cartBarEl) return;
+    cartBarEl.classList.remove("is-pop");
+    void cartBarEl.offsetWidth;
+    cartBarEl.classList.add("is-pop");
   }
 
   function closeSheet() {
@@ -452,6 +487,8 @@
     }
     renderCartBar();
     closeSheet();
+    pulseCartBar();
+    showBagToast(`+${currentQty}g ${p.name} dans le sac ✓`);
   });
 
   deliveryToggle?.addEventListener("change", updateState);
@@ -473,7 +510,7 @@
     if (snapSubEl) {
       snapSubEl.textContent = "Message copié ! Colle-le sur Snap";
       setTimeout(() => {
-        if (snapSubEl) snapSubEl.textContent = "Copie le message & ouvre Snap";
+        if (snapSubEl) snapSubEl.textContent = "Copie le message & envoie au fournisseur";
       }, 2500);
     }
   });

@@ -156,21 +156,56 @@
     openModal(modalShop);
   });
 
+  function extractSnap(url) {
+    return String(url || "").replace(/^https?:\/\/(www\.)?snapchat\.com\/add\//i, "").replace(/^@/, "").trim();
+  }
+
+  function buildSnapUrl(val) {
+    const clean = String(val || "").trim();
+    if (!clean) return "#";
+    if (/^https?:\/\//i.test(clean)) return clean;
+    return `https://www.snapchat.com/add/${encodeURIComponent(clean.replace(/^@/, ""))}`;
+  }
+
+  function extractWa(url) {
+    return String(url || "").replace(/^https?:\/\/(www\.)?wa\.me\//i, "").trim();
+  }
+
+  function buildWaUrl(val) {
+    const clean = String(val || "").trim();
+    if (!clean) return "#";
+    if (/^https?:\/\//i.test(clean)) return clean;
+    let digits = clean.replace(/[\s.\-()]/g, "").replace(/^\+/, "");
+    if (digits.startsWith("0") && digits.length === 10) {
+      digits = "33" + digits.slice(1);
+    }
+    return `https://wa.me/${digits}`;
+  }
+
+  function extractTg(url) {
+    return String(url || "").replace(/^https?:\/\/(www\.)?t\.me\//i, "").replace(/^@/, "").trim();
+  }
+
+  function buildTgUrl(val) {
+    const clean = String(val || "").trim();
+    if (!clean) return "#";
+    if (/^https?:\/\//i.test(clean)) return clean;
+    return `https://t.me/${encodeURIComponent(clean.replace(/^@/, ""))}`;
+  }
+
   document.getElementById("open-social-modal")?.addEventListener("click", () => {
     const s = state.settings || {};
     formSocial.elements.shop_tagline.value = s.shop_tagline || "";
-    formSocial.elements.snapchat_url.value = s.snapchat_url || "";
-    formSocial.elements.whatsapp_url.value = s.whatsapp_url || "";
-    formSocial.elements.telegram_url.value = s.telegram_url || "";
+    formSocial.elements.snapchat_handle.value = extractSnap(s.snapchat_url);
+    formSocial.elements.whatsapp_phone.value = extractWa(s.whatsapp_url);
+    formSocial.elements.telegram_handle.value = extractTg(s.telegram_url);
     formSocial.elements.legal_notice.value = s.legal_notice || "";
     statusSocial.textContent = "";
     openModal(modalSocial);
   });
 
-  async function saveSettings(form, statusEl, modalEl) {
+  async function saveSettings(payload, statusEl, modalEl) {
     statusEl.textContent = "Enregistrement...";
-    const fd = new FormData(form);
-    const payload = Object.fromEntries(fd.entries());
     const res = await fetch("/api/admin/settings", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -188,12 +223,21 @@
 
   formShop?.addEventListener("submit", (e) => {
     e.preventDefault();
-    saveSettings(formShop, statusShop, modalShop);
+    const payload = Object.fromEntries(new FormData(formShop).entries());
+    saveSettings(payload, statusShop, modalShop);
   });
 
   formSocial?.addEventListener("submit", (e) => {
     e.preventDefault();
-    saveSettings(formSocial, statusSocial, modalSocial);
+    const fd = new FormData(formSocial);
+    const payload = {
+      shop_tagline: fd.get("shop_tagline"),
+      snapchat_url: buildSnapUrl(fd.get("snapchat_handle")),
+      whatsapp_url: buildWaUrl(fd.get("whatsapp_phone")),
+      telegram_url: buildTgUrl(fd.get("telegram_handle")),
+      legal_notice: fd.get("legal_notice"),
+    };
+    saveSettings(payload, statusSocial, modalSocial);
   });
 
   formProduct?.addEventListener("submit", async (e) => {
