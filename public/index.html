@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#05020a" />
+  <meta name="description" content="PDC QUIMPER" />
+  <title>PDC QUIMPER</title>
+  <link rel="icon" href="/images/logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Orbitron:wght@600;700;800&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=15" />
+</head>
+<body
+  data-snap="__SNAPCHAT_URL__"
+  data-wa="__WHATSAPP_URL__"
+  data-tg="__TELEGRAM_URL__"
+>
+  <div class="bg">
+    <div class="bg-sun"></div>
+    <div class="bg-palm bg-palm-l"></div>
+    <div class="bg-palm bg-palm-r"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-vignette"></div>
+    <div class="bg-noise"></div>
+  </div>
+
+  <main class="card">
+    <div class="card-glow" aria-hidden="true"></div>
+    <div class="card-shine" aria-hidden="true"></div>
+
+    <header class="hero">
+      <div class="brand-ring">
+        <img class="logo" src="/images/logo.png" alt="PDC QUIMPER" decoding="async" />
+      </div>
+      <p class="tagline">__SHOP_TAGLINE__</p>
+      <div class="divider">
+        <span></span><i>◆</i><span></span>
+      </div>
+    </header>
+
+    <section class="stash" aria-label="Produits">
+      <h2><span>DISPO</span></h2>
+      <p class="hint-tap">Tap un produit →</p>
+      <div class="grid">
+        <button type="button" class="item coke" data-product="COCAÏNE" data-img="/images/coke.png" data-price="60€ · 1g" data-note="Prix non dégressif">
+          <img class="item-img" src="/images/coke.png" alt="COCAÏNE" decoding="async" />
+          <strong>COCAÏNE</strong>
+        </button>
+        <button type="button" class="item keto" data-product="KÉTAMINE" data-img="/images/keto.png" data-price="40€ · 1g|70€ · 2g|100€ · 3g" data-note="3g max (pas au-dessus)">
+          <img class="item-img" src="/images/keto.png" alt="KÉTAMINE" decoding="async" />
+          <strong>KÉTAMINE</strong>
+        </button>
+        <button type="button" class="item jaune" data-product="JAUNE" data-img="/images/jaune.png" data-price="30€ · 5g|60€ · 10g" data-note="">
+          <img class="item-img" src="/images/jaune.png" alt="JAUNE" decoding="async" />
+          <strong>JAUNE</strong>
+        </button>
+        <button type="button" class="item filtrer" data-product="FILTRER" data-img="/images/filtrer.png" data-price="40€ · 5g|80€ · 10g" data-note="Prix non dégressif">
+          <img class="item-img" src="/images/filtrer.png" alt="FILTRER" decoding="async" />
+          <strong>FILTRER</strong>
+        </button>
+        <button type="button" class="item ganja span" data-product="GANJA" data-img="/images/ganja.png" data-price="20€ · 1g" data-note="">
+          <img class="item-img" src="/images/ganja.png" alt="GANJA" decoding="async" />
+          <strong>GANJA</strong>
+        </button>
+      </div>
+      <p class="delivery-note"><span>LIVRAISON</span> +10€ de frais hors Quimper</p>
+    </section>
+
+    <section class="contact" aria-label="Contact">
+      <h2><span>CONTACT DIRECT</span></h2>
+      <div class="cta-row">
+        <a class="cta snap" href="__SNAPCHAT_URL__" target="_blank" rel="noopener noreferrer">
+          <span class="cta-glow"></span>
+          <img src="/social/snapchat.png?v=10" alt="Snapchat" width="56" height="56" decoding="async" />
+          <em>SNAP</em>
+        </a>
+        <a class="cta wa" href="__WHATSAPP_URL__" target="_blank" rel="noopener noreferrer">
+          <span class="cta-glow"></span>
+          <img src="/social/wa.png?v=10" alt="WhatsApp" width="56" height="56" decoding="async" />
+          <em>WA</em>
+        </a>
+        <a class="cta tg" href="__TELEGRAM_URL__" target="_blank" rel="noopener noreferrer">
+          <span class="cta-glow"></span>
+          <img src="/social/tg.png?v=10" alt="Telegram" width="56" height="56" decoding="async" />
+          <em>TG</em>
+        </a>
+      </div>
+    </section>
+
+    <p class="legal">__LEGAL_NOTICE__</p>
+  </main>
+
+  <!-- Bottom sheet commande -->
+  <div class="sheet" id="sheet" hidden>
+    <button type="button" class="sheet-backdrop" data-close aria-label="Fermer"></button>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <button type="button" class="sheet-x" data-close aria-label="Fermer">✕</button>
+
+      <div class="sheet-product">
+        <img class="sheet-img" id="sheet-img" src="/images/coke.png" alt="" />
+        <div>
+          <p class="sheet-kicker">COMMANDE</p>
+          <h3 id="sheet-title">COCAÏNE</h3>
+        </div>
+      </div>
+
+      <div class="sheet-pricing" id="sheet-pricing" hidden></div>
+
+      <div class="sheet-qty" id="sheet-qty">
+        <div class="qty-controls">
+          <button type="button" class="qty-btn" id="qty-minus" aria-label="Diminuer">−</button>
+          <span class="qty-val" id="qty-val">1g</span>
+          <button type="button" class="qty-btn" id="qty-plus" aria-label="Augmenter">+</button>
+        </div>
+        <div class="qty-total">
+          <small>TOTAL</small>
+          <strong id="qty-price">60€</strong>
+        </div>
+      </div>
+
+      <p class="sheet-delivery"><span>LIVRAISON</span> +10€ de frais hors Quimper</p>
+
+      <p class="sheet-help">Choisis ta quantité puis ton canal — message prêt automatiquement.</p>
+
+      <div class="sheet-actions">
+        <a class="sheet-btn snap" id="link-snap" href="#" target="_blank" rel="noopener noreferrer">
+          <img src="/social/snapchat.png?v=10" alt="" width="44" height="44" />
+          <span>
+            <strong>Snapchat</strong>
+            <small id="snap-sub">Copie le message &amp; ouvre Snap</small>
+          </span>
+          <em>GO</em>
+        </a>
+        <a class="sheet-btn wa" id="link-wa" href="#" target="_blank" rel="noopener noreferrer">
+          <img src="/social/wa.png?v=10" alt="" width="44" height="44" />
+          <span>
+            <strong>WhatsApp</strong>
+            <small>MP auto avec le produit</small>
+          </span>
+          <em>GO</em>
+        </a>
+        <a class="sheet-btn tg" id="link-tg" href="#" target="_blank" rel="noopener noreferrer">
+          <img src="/social/tg.png?v=10" alt="" width="44" height="44" />
+          <span>
+            <strong>Telegram</strong>
+            <small>Message direct</small>
+          </span>
+          <em>GO</em>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js?v=10"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    environment:
+      SHOP_NAME: ${SHOP_NAME:-PDC QUIMPER}
+      SHOP_TAGLINE: ${SHOP_TAGLINE:-QUIMPER · DISCRET · RAPIDE}
+      SHOP_HERO: ${SHOP_HERO:-Cocaïne, Kéta, Jaune, Filtrer, Ganja — passe en MP.}
+      SNAPCHAT_URL: ${SNAPCHAT_URL:-https://www.snapchat.com/add/ton_snap}
+      WHATSAPP_URL: ${WHATSAPP_URL:-https://wa.me/33600000000}
+      TELEGRAM_URL: ${TELEGRAM_URL:-https://t.me/ton_telegram}
+      LEGAL_NOTICE: ${LEGAL_NOTICE:-18+ uniquement. Contact privé.}
