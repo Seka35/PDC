@@ -14,12 +14,15 @@
   const modalShop = document.getElementById("modal-shop");
   const modalSocial = document.getElementById("modal-social");
   const modalProduct = document.getElementById("modal-product");
+  const modalPwd = document.getElementById("modal-pwd");
   const formShop = document.getElementById("form-shop");
   const formSocial = document.getElementById("form-social");
   const formProduct = document.getElementById("form-product");
+  const formPwd = document.getElementById("form-pwd");
   const statusShop = document.getElementById("status-shop");
   const statusSocial = document.getElementById("status-social");
   const statusProduct = document.getElementById("status-product");
+  const statusPwd = document.getElementById("status-pwd");
 
   const mpImg = document.getElementById("mp-img");
   const mpTitle = document.getElementById("mp-title");
@@ -177,6 +180,40 @@
     formSocial.elements.legal_notice.value = s.legal_notice || "";
     statusSocial.textContent = "";
     openModal(modalSocial);
+  });
+
+  document.getElementById("open-pwd-modal")?.addEventListener("click", () => {
+    formPwd?.reset();
+    if (statusPwd) statusPwd.textContent = "";
+    openModal(modalPwd);
+  });
+
+  formPwd?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(formPwd);
+    const current_password = String(fd.get("current_password") || "");
+    const new_password = String(fd.get("new_password") || "");
+    const confirm_password = String(fd.get("confirm_password") || "");
+
+    if (new_password !== confirm_password) {
+      statusPwd.textContent = "Les mots de passe ne correspondent pas";
+      return;
+    }
+
+    statusPwd.textContent = "Enregistrement...";
+    const res = await fetch("/api/admin/password", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ current_password, new_password }),
+    });
+    if (res.ok) {
+      formPwd.reset();
+      statusPwd.textContent = "Mot de passe modifié ✓";
+      setTimeout(() => closeModal(modalPwd), 900);
+    } else {
+      const err = await res.json().catch(() => ({}));
+      statusPwd.textContent = err.error || "Erreur";
+    }
   });
 
   async function saveSettings(payload, statusEl, modalEl) {

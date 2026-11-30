@@ -59,6 +59,28 @@ function parsePriceList(val, fallback) {
   return nums.length ? nums : fallback;
 }
 
+function hashPassword(pwd) {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const hash = crypto.scryptSync(String(pwd), salt, 64).toString("hex");
+  return `${salt}:${hash}`;
+}
+
+function verifyPasswordHash(pwd, stored) {
+  if (!stored || !stored.includes(":")) return false;
+  const [salt, key] = stored.split(":");
+  const keyBuf = Buffer.from(key, "hex");
+  const derived = crypto.scryptSync(String(pwd), salt, 64);
+  if (keyBuf.length !== derived.length) return false;
+  return crypto.timingSafeEqual(keyBuf, derived);
+}
+
+function getAdminPasswordHash() {
+  const row = db
+    .prepare("SELECT value FROM settings WHERE key = 'admin_password_hash'")
+    .get();
+  return row?.value || null;
+}
+
 function seedDatabase() {
   const defaultSettings = {
     shop_name: process.env.SHOP_NAME || "PDC QUIMPER",
@@ -77,6 +99,7 @@ function seedDatabase() {
   for (const [k, v] of Object.entries(defaultSettings)) {
     insertSetting.run(k, v);
   }
+  insertSetting.run("admin_password_hash", hashPassword(ADMIN_PASSWORD));
 
   const count = db.prepare("SELECT COUNT(*) AS c FROM products").get().c;
   if (count === 0) {
@@ -190,7 +213,9 @@ function seedDatabase() {
 seedDatabase();
 
 function getSettings() {
-  const rows = db.prepare("SELECT key, value FROM settings").all();
+  const rows = db
+    .prepare("SELECT key, value FROM settings WHERE key != 'admin_password_hash'")
+    .all();
   const out = {};
   for (const r of rows) out[r.key] = r.value;
   return out;
@@ -321,9 +346,14 @@ app.get("/api/config", (_req, res) => {
 
 app.post("/api/admin/login", (req, res) => {
   const password = String(req.body?.password || "");
-  const a = Buffer.from(password);
-  const b = Buffer.from(ADMIN_PASSWORD);
-  const ok = a.length === b.length && crypto.timingSafeEqual(a, b);
+  const storedHash = getAdminPasswordHash();
+  const ok = storedHash
+    ? verifyPasswordHash(password, storedHash)
+    : (() => {
+        const a = Buffer.from(password);
+        const b = Buffer.from(ADMIN_PASSWORD);
+        return a.length === b.length && crypto.timingSafeEqual(a, b);
+      })();
   if (!ok) {
     return res.status(401).json({ error: "Mot de passe incorrect" });
   }
@@ -333,6 +363,34 @@ app.post("/api/admin/login", (req, res) => {
     "Set-Cookie",
     `${COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${60 * 60 * 24 * 7}`
   );
+  return res.json({ ok: true });
+});
+
+app.put("/api/admin/password", requireAdmin, (req, res) => {
+  const currentPwd = String(req.body?.current_password || "");
+  const newPwd = String(req.body?.new_password || "");
+
+  if (newPwd.length < 4) {
+    return res.status(400).json({ error: "Minimum 4 caractères" });
+  }
+
+  const storedHash = getAdminPasswordHash();
+  const ok = storedHash
+    ? verifyPasswordHash(currentPwd, storedHash)
+    : (() => {
+        const a = Buffer.from(currentPwd);
+        const b = Buffer.from(ADMIN_PASSWORD);
+        return a.length === b.length && crypto.timingSafeEqual(a, b);
+      })();
+
+  if (!ok) {
+    return res.status(401).json({ error: "Mot de passe actuel incorrect" });
+  }
+
+  db.prepare(
+    "INSERT INTO settings (key, value) VALUES ('admin_password_hash', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+  ).run(hashPassword(newPwd));
+
   return res.json({ ok: true });
 });
 

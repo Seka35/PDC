@@ -39,6 +39,7 @@
         </div>
         <div class="adm-header-actions">
           <a class="btn-ghost" href="/" target="_blank">Voir le site ↗</a>
+          <button type="button" class="btn-ghost" id="open-pwd-modal">Mot de passe</button>
           <button type="button" class="btn-ghost" id="btn-logout">Quitter</button>
         </div>
       </header>
@@ -183,6 +184,34 @@
     </form>
   </div>
 
-  <script src="/pdc.js?v=8"></script>
+  <!-- Modal Mot de passe -->
+  <div class="modal" id="modal-pwd" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <form class="modal-panel" id="form-pwd">
+      <div class="modal-head">
+        <h3>Changer le mot de passe</h3>
+      </div>
+      <div class="modal-fields">
+        <label>
+          <span>Mot de passe actuel</span>
+          <input type="password" name="current_password" autocomplete="current-password" required />
+        </label>
+        <label>
+          <span>Nouveau mot de passe</span>
+          <input type="password" name="new_password" autocomplete="new-password" minlength="4" required />
+        </label>
+        <label>
+          <span>Confirmer le nouveau mot de passe</span>
+          <input type="password" name="confirm_password" autocomplete="new-password" minlength="4" required />
+        </label>
+      </div>
+      <div class="modal-foot">
+        <span class="modal-status" id="status-pwd"></span>
+        <button type="submit" class="btn-primary">Mettre à jour</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="/pdc.js?v=9"></script>
 </body>
 </html>
