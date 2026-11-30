@@ -39,6 +39,18 @@ body {
     linear-gradient(180deg, #1a0b2e 0%, #0b0618 42%, #05020a 100%);
 }
 
+.bg-art {
+  position: absolute;
+  inset: 0;
+  background: url("/images/bg.webp") center center / cover no-repeat;
+  opacity: 0.85;
+  filter: saturate(1.1) contrast(1.05);
+  transform: scale(1.06);
+  transition: transform 0.25s ease-out;
+  will-change: transform;
+  pointer-events: none;
+}
+
 .bg-sun {
   position: absolute;
   left: 50%;
@@ -94,7 +106,7 @@ body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 80% 70% at 50% 40%, transparent 30%, rgba(5, 2, 10, 0.75) 100%);
+    radial-gradient(ellipse 80% 70% at 50% 40%, transparent 35%, rgba(5, 2, 10, 0.5) 100%);
 }
 
 .bg-noise {
@@ -147,14 +159,14 @@ body {
   border-radius: 1.35rem;
   border: 1px solid transparent;
   background:
-    linear-gradient(rgba(12, 6, 22, 0.72), rgba(12, 6, 22, 0.72)) padding-box,
+    linear-gradient(rgba(8, 4, 16, 0.28), rgba(8, 4, 16, 0.34)) padding-box,
     linear-gradient(135deg, rgba(255, 213, 106, 0.85), rgba(255, 45, 149, 0.7), rgba(0, 240, 255, 0.65), rgba(255, 213, 106, 0.85)) border-box;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.04) inset,
     0 25px 60px rgba(0, 0, 0, 0.45),
     0 0 40px rgba(255, 45, 149, 0.18);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
   z-index: -1;
   pointer-events: none;
   animation: borderShift 8s linear infinite;
@@ -163,6 +175,51 @@ body {
 
 /* ===== HERO ===== */
 .hero { text-align: center; position: relative; }
+
+.sfx-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(16, 8, 28, 0.72);
+  color: var(--ink);
+  font-size: 0.85rem;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.sfx-btn.is-muted {
+  opacity: 0.45;
+}
+
+.hero-pills {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.42rem;
+}
+
+.hero-pills .live-badge {
+  margin-top: 0;
+}
+
+.share-pill {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  background: rgba(0, 240, 255, 0.08);
+  color: var(--cyan);
+  font-family: var(--tech);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
 
 .brand-ring {
   position: relative;
@@ -433,6 +490,55 @@ body {
 .item.jaune:hover { box-shadow: 0 0 26px rgba(255, 213, 106, 0.45), 0 10px 24px rgba(0,0,0,0.4); border-color: rgba(255, 213, 106, 0.8); }
 .item.filtrer:hover { box-shadow: 0 0 26px rgba(255, 107, 53, 0.45), 0 10px 24px rgba(0,0,0,0.4); border-color: rgba(255, 107, 53, 0.8); }
 .item.ganja:hover { box-shadow: 0 0 26px rgba(57, 255, 20, 0.4), 0 10px 24px rgba(0,0,0,0.4); border-color: rgba(57, 255, 20, 0.75); }
+
+.item.is-rupture {
+  opacity: 0.48;
+  filter: grayscale(0.75);
+  cursor: not-allowed;
+}
+
+.item.is-rupture:hover {
+  transform: none;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+}
+
+.item.is-rupture::after {
+  animation: none;
+  display: none;
+}
+
+.rupture-stamp {
+  position: absolute;
+  z-index: 2;
+  top: 0.45rem;
+  right: -0.9rem;
+  padding: 0.12rem 1.1rem;
+  background: rgba(255, 45, 95, 0.92);
+  color: #fff;
+  font-family: var(--tech);
+  font-size: 0.48rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  transform: rotate(22deg);
+  box-shadow: 0 2px 10px rgba(255, 45, 95, 0.5);
+}
+
+.item-bag-qty {
+  position: absolute;
+  z-index: 2;
+  top: 0.4rem;
+  left: 0.45rem;
+  padding: 0.14rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(0, 240, 255, 0.2);
+  border: 1px solid rgba(0, 240, 255, 0.65);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+  color: var(--cyan);
+  font-family: var(--tech);
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
 
 @keyframes cardEnter {
   from { opacity: 0; transform: translateY(14px) scale(0.95); }
@@ -818,7 +924,8 @@ body.has-cart .card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.65rem 0.95rem;
+  min-height: 3.15rem;
+  padding: 0.78rem 1rem;
   border-radius: 0.95rem;
   border: 0;
   overflow: hidden;
@@ -988,24 +1095,72 @@ body.has-cart .card {
   box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);
 }
 
-.btn-add-cart {
+.btn-neon-orbit {
+  position: relative;
   width: 100%;
-  margin-bottom: 0.55rem;
-  padding: 0.55rem 0.85rem;
-  border-radius: 0.65rem;
-  border: 1px solid rgba(255, 213, 106, 0.45);
-  background: rgba(255, 213, 106, 0.12);
-  color: var(--gold);
+  min-height: 3.15rem;
+  padding: 0.95rem 1.1rem;
+  border: 0;
+  border-radius: 0.85rem;
+  overflow: hidden;
+  background: transparent;
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.55),
+    0 0 20px rgba(0, 240, 255, 0.18);
+  color: var(--ink);
   font-family: var(--tech);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.14s ease;
 }
 
-.btn-add-cart:active {
+.btn-neon-orbit::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28rem;
+  height: 28rem;
+  margin-left: -14rem;
+  margin-top: -14rem;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 60deg,
+    var(--cyan) 105deg,
+    var(--pink) 150deg,
+    transparent 190deg 245deg,
+    var(--gold) 290deg,
+    var(--cyan) 330deg,
+    transparent 360deg
+  );
+  animation: spin 3.2s linear infinite;
+  z-index: 0;
+}
+
+.btn-neon-orbit::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: calc(0.85rem - 2px);
+  background: rgba(12, 6, 24, 0.94);
+  z-index: 0;
+}
+
+.btn-neon-orbit span {
+  position: relative;
+  z-index: 1;
+}
+
+.btn-neon-orbit:active {
   transform: scale(0.98);
+}
+
+.btn-add-cart {
+  margin-bottom: 0.55rem;
 }
 
 .sheet-cart {
@@ -1054,7 +1209,43 @@ body.has-cart .card {
 .cart-item-right {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.42rem;
+}
+
+.cart-mini-qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.15rem 0.28rem;
+  border-radius: 0.45rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mini-qty-btn {
+  width: 1.35rem;
+  height: 1.35rem;
+  border: 0;
+  border-radius: 0.3rem;
+  background: rgba(255, 45, 149, 0.26);
+  color: #fff;
+  font-family: var(--tech);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mini-qty-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.mini-qty-val {
+  min-width: 1.8rem;
+  text-align: center;
+  font-family: var(--tech);
+  font-size: 0.68rem;
+  font-weight: 700;
 }
 
 .cart-item-right strong {
@@ -1082,17 +1273,70 @@ body.has-cart .card {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.cart-total-row span {
+.btn-clear-cart {
+  padding: 0.28rem 0.55rem;
+  border-radius: 0.45rem;
+  border: 1px solid rgba(255, 75, 100, 0.4);
+  background: rgba(255, 75, 100, 0.12);
+  color: #ff8596;
+  font-family: var(--tech);
+  font-size: 0.58rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cart-total-right {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+.cart-total-right span {
   font-family: var(--tech);
   font-size: 0.64rem;
   letter-spacing: 0.14em;
   color: rgba(255, 247, 251, 0.65);
 }
 
-.cart-total-row strong {
+.cart-total-right strong {
   font-family: var(--display);
   font-size: 1.35rem;
   color: var(--gold);
+}
+
+.delivery-place-wrap {
+  margin-bottom: 0.55rem;
+}
+
+.delivery-place-input {
+  width: 100%;
+  padding: 0.48rem 0.7rem;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 0.8rem;
+}
+
+.delivery-place-input:focus {
+  outline: none;
+  border-color: var(--cyan);
+}
+
+.btn-back-bag {
+  width: 100%;
+  margin-top: 0.65rem;
+  padding: 0.72rem 0.9rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 247, 251, 0.78);
+  font-family: var(--tech);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
 }
 
 .delivery-toggle {

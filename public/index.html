@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Orbitron:wght@600;700;800&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=23" />
+  <link rel="stylesheet" href="/styles.css?v=31" />
 </head>
 <body
   data-snap="__SNAPCHAT_URL__"
@@ -20,9 +20,7 @@
   data-delivery-fee="__DELIVERY_FEE__"
 >
   <div class="bg">
-    <div class="bg-sun"></div>
-    <div class="bg-palm bg-palm-l"></div>
-    <div class="bg-palm bg-palm-r"></div>
+    <div class="bg-art"></div>
     <div class="bg-grid"></div>
     <div class="bg-vignette"></div>
     <div class="bg-scanlines"></div>
@@ -34,11 +32,15 @@
     <div class="card-shine" aria-hidden="true"></div>
 
     <header class="hero">
+      <button type="button" class="sfx-btn" id="sfx-toggle" aria-label="Son HUD">🔊</button>
       <div class="brand-ring">
-        <img class="logo" src="/images/logo.webp" alt="PDC QUIMPER" decoding="async" />
+        <img class="logo" src="/images/logo.webp" alt="__SHOP_NAME__" decoding="async" />
       </div>
       <p class="tagline">__SHOP_TAGLINE__</p>
-      <div class="live-badge"><i aria-hidden="true"></i> DISPO 24/7</div>
+      <div class="hero-pills">
+        <div class="live-badge"><i aria-hidden="true"></i> DISPO 24/7</div>
+        <button type="button" class="share-pill" id="btn-share">Partager</button>
+      </div>
       <div class="divider">
         <span></span><i>◆</i><span></span>
       </div>
@@ -141,12 +143,15 @@
       <div class="sheet-cart" id="sheet-cart" hidden>
         <div class="cart-items" id="cart-items"></div>
         <div class="cart-total-row">
-          <span>TOTAL DU SAC</span>
-          <strong id="cart-total-price">0€</strong>
+          <button type="button" class="btn-clear-cart" id="btn-clear-cart">Vider le sac</button>
+          <div class="cart-total-right">
+            <span>TOTAL DU SAC</span>
+            <strong id="cart-total-price">0€</strong>
+          </div>
         </div>
       </div>
 
-      <button type="button" class="btn-add-cart" id="btn-add-cart">+ Mettre dans le sac</button>
+      <button type="button" class="btn-neon-orbit btn-add-cart" id="btn-add-cart"><span>+ Mettre dans le sac</span></button>
 
       <div class="sheet-checkout" id="sheet-checkout" hidden>
         <label class="delivery-toggle">
@@ -155,11 +160,14 @@
           <span class="toggle-switch" aria-hidden="true"></span>
         </label>
 
-        <div class="msg-box">
-          <p class="msg-preview" id="msg-preview"></p>
-          <button type="button" class="btn-copy" id="btn-copy">Copier</button>
+        <div class="delivery-place-wrap" id="delivery-place-wrap" hidden>
+          <input type="text" id="delivery-place" class="delivery-place-input" placeholder="Quartier / point de RDV (optionnel)" maxlength="60" />
         </div>
 
+        <button type="button" class="btn-neon-orbit btn-deliver" id="btn-deliver"><span>Me faire livrer →</span></button>
+      </div>
+
+      <div class="sheet-send" id="sheet-send" hidden>
         <p class="sheet-help">Envoie la commande à ton fournisseur.</p>
 
         <div class="sheet-actions">
@@ -188,10 +196,12 @@
             <em>GO</em>
           </a>
         </div>
+
+        <button type="button" class="btn-back-bag" id="btn-back-bag">← Retour au sac</button>
       </div>
     </div>
   </div>
 
-  <script src="/app.js?v=20"></script>
+  <script src="/app.js?v=26"></script>
 </body>
 </html>

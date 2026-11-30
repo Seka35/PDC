@@ -5,6 +5,8 @@
   const gridEl = document.getElementById("product-grid");
   const deliveryNoteEl = document.getElementById("delivery-note");
   const deliveryToggleLabelEl = document.getElementById("delivery-toggle-label");
+  const sfxToggleBtn = document.getElementById("sfx-toggle");
+  const shareBtn = document.getElementById("btn-share");
 
   const kickerEl = document.getElementById("sheet-kicker");
   const titleEl = document.getElementById("sheet-title");
@@ -24,12 +26,16 @@
   const bagToastEl = document.getElementById("bag-toast");
   const sheetCartEl = document.getElementById("sheet-cart");
   const sheetCheckoutEl = document.getElementById("sheet-checkout");
+  const sheetSendEl = document.getElementById("sheet-send");
   const cartItemsEl = document.getElementById("cart-items");
   const cartTotalPriceEl = document.getElementById("cart-total-price");
+  const btnClearCart = document.getElementById("btn-clear-cart");
+  const btnDeliver = document.getElementById("btn-deliver");
+  const btnBackBag = document.getElementById("btn-back-bag");
 
   const deliveryToggle = document.getElementById("delivery-toggle");
-  const msgPreviewEl = document.getElementById("msg-preview");
-  const btnCopy = document.getElementById("btn-copy");
+  const deliveryPlaceWrap = document.getElementById("delivery-place-wrap");
+  const deliveryPlaceInput = document.getElementById("delivery-place");
   const snapSubEl = document.getElementById("snap-sub");
   const linkSnap = document.getElementById("link-snap");
   const linkWa = document.getElementById("link-wa");
@@ -41,30 +47,73 @@
   let deliveryCity = document.body.dataset.deliveryCity || "Quimper";
   let deliveryFee = Number(document.body.dataset.deliveryFee) || 10;
 
+  // Micro-sons HUD via Web Audio API (sans fichier audio)
+  let sfxEnabled = localStorage.getItem("pdc_sfx") !== "off";
+  let audioCtx = null;
+
+  function renderSfxBtn() {
+    if (!sfxToggleBtn) return;
+    sfxToggleBtn.textContent = sfxEnabled ? "🔊" : "🔇";
+    sfxToggleBtn.classList.toggle("is-muted", !sfxEnabled);
+  }
+  renderSfxBtn();
+
+  sfxToggleBtn?.addEventListener("click", () => {
+    sfxEnabled = !sfxEnabled;
+    localStorage.setItem("pdc_sfx", sfxEnabled ? "on" : "off");
+    renderSfxBtn();
+    if (sfxEnabled) playTone(660, 0.05);
+  });
+
+  function playTone(freq = 520, duration = 0.045, type = "triangle", gainVal = 0.035) {
+    if (!sfxEnabled) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch {}
+  }
+
+  function playAddSfx() {
+    playTone(540, 0.05, "triangle", 0.035);
+    setTimeout(() => playTone(810, 0.07, "sine", 0.035), 45);
+  }
+
   // Fallback rules if /api/config isn't available
   let productsMap = {
-    "COCAÏNE": {
-      name: "COCAÏNE", image: "/images/coke.webp", color_class: "coke", is_span: false,
+    coke: {
+      slug: "coke", name: "COCAÏNE", image: "/images/coke.webp", color_class: "coke", is_span: false, status: "online",
       min_qty: 1, step_qty: 1, max_qty: 50, presets: [1, 2, 3, 5],
       tiers: [{ qty: 1, price: 60 }], note: "Prix non dégressif",
     },
-    "KÉTAMINE": {
-      name: "KÉTAMINE", image: "/images/keto.webp", color_class: "keto", is_span: false,
+    keto: {
+      slug: "keto", name: "KÉTAMINE", image: "/images/keto.webp", color_class: "keto", is_span: false, status: "online",
       min_qty: 1, step_qty: 1, max_qty: 3, presets: [1, 2, 3],
       tiers: [{ qty: 1, price: 40 }, { qty: 2, price: 70 }, { qty: 3, price: 100 }], note: "3g max (pas au-dessus)",
     },
-    "JAUNE": {
-      name: "JAUNE", image: "/images/jaune.webp", color_class: "jaune", is_span: false,
+    jaune: {
+      slug: "jaune", name: "JAUNE", image: "/images/jaune.webp", color_class: "jaune", is_span: false, status: "online",
       min_qty: 5, step_qty: 5, max_qty: 50, presets: [5, 10, 15, 20],
       tiers: [{ qty: 5, price: 30 }, { qty: 10, price: 60 }], note: "",
     },
-    "FILTRER": {
-      name: "FILTRER", image: "/images/filtrer.webp", color_class: "filtrer", is_span: false,
+    filtrer: {
+      slug: "filtrer", name: "FILTRER", image: "/images/filtrer.webp", color_class: "filtrer", is_span: false, status: "online",
       min_qty: 5, step_qty: 5, max_qty: 50, presets: [5, 10, 15, 20],
       tiers: [{ qty: 5, price: 40 }, { qty: 10, price: 80 }], note: "Prix non dégressif",
     },
-    "GANJA": {
-      name: "GANJA", image: "/images/ganja.webp", color_class: "ganja", is_span: true,
+    ganja: {
+      slug: "ganja", name: "GANJA", image: "/images/ganja.webp", color_class: "ganja", is_span: true, status: "online",
       min_qty: 1, step_qty: 1, max_qty: 50, presets: [1, 2, 3, 5],
       tiers: [{ qty: 1, price: 20 }], note: "",
     },
@@ -75,6 +124,33 @@
   let currentQty = 1;
   const cart = []; // { key, name, img, qty }
 
+  function loadSavedBag() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("pdc_cart") || "[]");
+      if (Array.isArray(saved)) {
+        saved.forEach((it) => {
+          if (it && it.key && Number(it.qty) > 0) {
+            cart.push({ key: it.key, name: it.name || it.key, img: it.img || "", qty: Number(it.qty) });
+          }
+        });
+      }
+      if (deliveryToggle && localStorage.getItem("pdc_delivery") === "1") {
+        deliveryToggle.checked = true;
+      }
+      if (deliveryPlaceInput) {
+        deliveryPlaceInput.value = localStorage.getItem("pdc_place") || "";
+      }
+    } catch {}
+  }
+
+  function saveBag() {
+    try {
+      localStorage.setItem("pdc_cart", JSON.stringify(cart));
+      localStorage.setItem("pdc_delivery", isDeliveryChecked() ? "1" : "0");
+      localStorage.setItem("pdc_place", deliveryPlaceInput?.value || "");
+    } catch {}
+  }
+
   function calcItemTotal(key, qty) {
     const p = productsMap[key];
     if (!p || !Array.isArray(p.tiers) || p.tiers.length === 0) return 0;
@@ -82,7 +158,6 @@
     const exact = p.tiers.find((t) => t.qty === qty);
     if (exact) return exact.price;
 
-    // Greedy combination from largest tier down, then unit rate from smallest tier
     const desc = [...p.tiers].sort((a, b) => b.qty - a.qty);
     const smallest = desc[desc.length - 1];
     let remaining = qty;
@@ -106,25 +181,19 @@
 
   function buildOrderMessage() {
     const delivery = isDeliveryChecked();
-    const deliverySuffix = delivery ? ` + livraison hors ${deliveryCity} (${deliveryFee}€)` : "";
+    const place = (deliveryPlaceInput?.value || "").trim();
+    const placeSuffix = delivery && place ? ` [RDV : ${place}]` : "";
+    const deliverySuffix = delivery ? ` + livraison hors ${deliveryCity} (${deliveryFee}€)${placeSuffix}` : "";
 
-    if (mode === "cart") {
-      if (cart.length === 0) return "Yo PDC — je voudrais passer une commande 🔥";
-      let subtotal = 0;
-      const lines = cart.map((item) => {
-        const sub = calcItemTotal(item.key, item.qty);
-        subtotal += sub;
-        return `${item.qty}g ${item.name} (${sub}€)`;
-      });
-      const total = subtotal + (delivery ? deliveryFee : 0);
-      return `Yo PDC — commande : ${lines.join(" + ")}${deliverySuffix} | Total : ${total}€ 🔥`;
-    }
-
-    const p = productsMap[currentProductKey];
-    const name = p ? p.name : currentProductKey;
-    const subtotal = calcItemTotal(currentProductKey, currentQty);
+    if (cart.length === 0) return "Yo PDC — je voudrais passer une commande 🔥";
+    let subtotal = 0;
+    const lines = cart.map((item) => {
+      const sub = calcItemTotal(item.key, item.qty);
+      subtotal += sub;
+      return `${item.qty}g ${item.name} (${sub}€)`;
+    });
     const total = subtotal + (delivery ? deliveryFee : 0);
-    return `Yo PDC — je voudrais commander ${currentQty}g de ${name} (${total}€${delivery ? " livraison incluse" : ""}) 🔥`;
+    return `Yo PDC — commande : ${lines.join(" + ")}${deliverySuffix} | Total : ${total}€ 🔥`;
   }
 
   function withQueryText(url, msg) {
@@ -139,7 +208,27 @@
     }
   }
 
+  function renderGridBadges() {
+    document.querySelectorAll(".item[data-product]").forEach((btn) => {
+      const slug = btn.dataset.product;
+      const item = cart.find((c) => c.key === slug);
+      let badge = btn.querySelector(".item-bag-qty");
+      if (item && item.qty > 0) {
+        if (!badge) {
+          badge = document.createElement("span");
+          badge.className = "item-bag-qty";
+          btn.appendChild(badge);
+        }
+        badge.textContent = `${item.qty}g`;
+      } else if (badge) {
+        badge.remove();
+      }
+    });
+  }
+
   function renderCartBar() {
+    saveBag();
+    renderGridBadges();
     if (!cartBarEl) return;
     if (cart.length === 0) {
       cartBarEl.hidden = true;
@@ -167,6 +256,7 @@
       btn.className = "qty-preset" + (val === currentQty ? " is-active" : "");
       btn.textContent = `${val}g`;
       btn.addEventListener("click", () => {
+        playTone(620, 0.035);
         currentQty = val;
         updateState();
       });
@@ -180,6 +270,7 @@
     let subtotal = 0;
 
     cart.forEach((item, idx) => {
+      const p = productsMap[item.key] || { min_qty: 1, step_qty: 1, max_qty: 50 };
       const itemTotal = calcItemTotal(item.key, item.qty);
       subtotal += itemTotal;
 
@@ -196,12 +287,47 @@
 
       const info = document.createElement("span");
       info.className = "cart-item-info";
-      info.textContent = `${item.qty}g ${item.name}`;
+      info.textContent = item.name;
 
       left.append(thumb, info);
 
       const right = document.createElement("span");
       right.className = "cart-item-right";
+
+      const miniQty = document.createElement("span");
+      miniQty.className = "cart-mini-qty";
+
+      const minusBtn = document.createElement("button");
+      minusBtn.type = "button";
+      minusBtn.className = "mini-qty-btn";
+      minusBtn.textContent = "−";
+      minusBtn.disabled = item.qty <= p.min_qty;
+      minusBtn.addEventListener("click", () => {
+        if (item.qty - p.step_qty >= p.min_qty) {
+          playTone(440, 0.03);
+          item.qty -= p.step_qty;
+          updateState();
+        }
+      });
+
+      const qtySpan = document.createElement("span");
+      qtySpan.className = "mini-qty-val";
+      qtySpan.textContent = `${item.qty}g`;
+
+      const plusBtn = document.createElement("button");
+      plusBtn.type = "button";
+      plusBtn.className = "mini-qty-btn";
+      plusBtn.textContent = "+";
+      plusBtn.disabled = item.qty + p.step_qty > p.max_qty;
+      plusBtn.addEventListener("click", () => {
+        if (item.qty + p.step_qty <= p.max_qty) {
+          playTone(580, 0.03);
+          item.qty += p.step_qty;
+          updateState();
+        }
+      });
+
+      miniQty.append(minusBtn, qtySpan, plusBtn);
 
       const price = document.createElement("strong");
       price.textContent = `${itemTotal}€`;
@@ -212,6 +338,7 @@
       removeBtn.setAttribute("aria-label", `Retirer ${item.name}`);
       removeBtn.textContent = "✕";
       removeBtn.addEventListener("click", () => {
+        playTone(320, 0.04);
         cart.splice(idx, 1);
         renderCartBar();
         if (cart.length === 0) {
@@ -221,7 +348,7 @@
         }
       });
 
-      right.append(price, removeBtn);
+      right.append(miniQty, price, removeBtn);
       row.append(left, right);
       cartItemsEl.appendChild(row);
     });
@@ -231,7 +358,7 @@
   }
 
   function updateState() {
-    const delivery = isDeliveryChecked();
+    if (deliveryPlaceWrap) deliveryPlaceWrap.hidden = !isDeliveryChecked();
 
     if (mode === "product") {
       const p = productsMap[currentProductKey] || { min_qty: 1, step_qty: 1, max_qty: 50, presets: [] };
@@ -253,7 +380,6 @@
     } else {
       renderCartItems();
       const msg = buildOrderMessage();
-      if (msgPreviewEl) msgPreviewEl.textContent = msg;
       linkSnap.href = baseSnap;
       linkWa.href = withQueryText(baseWa, msg);
       linkTg.href = withQueryText(baseTg, msg);
@@ -263,8 +389,9 @@
 
   function openProductSheet(key) {
     const p = productsMap[key];
-    if (!p) return;
+    if (!p || p.status === "rupture") return;
 
+    playTone(500, 0.045);
     mode = "product";
     currentProductKey = key;
     currentQty = p.min_qty;
@@ -296,12 +423,8 @@
     if (qtyWrapEl) qtyWrapEl.hidden = false;
     if (sheetCartEl) sheetCartEl.hidden = true;
     if (sheetCheckoutEl) sheetCheckoutEl.hidden = true;
-    if (btnAddCart) {
-      btnAddCart.hidden = false;
-      btnAddCart.textContent = "+ Mettre dans le sac";
-    }
-    if (snapSubEl) snapSubEl.textContent = "Copie le message & envoie au fournisseur";
-    if (btnCopy) btnCopy.textContent = "Copier";
+    if (sheetSendEl) sheetSendEl.hidden = true;
+    if (btnAddCart) btnAddCart.hidden = false;
 
     updateState();
     openModal();
@@ -309,6 +432,7 @@
 
   function openCartSheet() {
     if (cart.length === 0) return;
+    playTone(540, 0.045);
     mode = "cart";
 
     if (kickerEl) kickerEl.textContent = "MON SAC";
@@ -325,12 +449,43 @@
     if (qtyWrapEl) qtyWrapEl.hidden = true;
     if (sheetCartEl) sheetCartEl.hidden = false;
     if (sheetCheckoutEl) sheetCheckoutEl.hidden = false;
+    if (sheetSendEl) sheetSendEl.hidden = true;
     if (btnAddCart) btnAddCart.hidden = true;
     if (snapSubEl) snapSubEl.textContent = "Copie le message & envoie au fournisseur";
-    if (btnCopy) btnCopy.textContent = "Copier";
 
     updateState();
     openModal();
+  }
+
+  function openSendSheet() {
+    if (cart.length === 0) return;
+    playTone(620, 0.05);
+    mode = "send";
+
+    let subtotal = 0;
+    cart.forEach((item) => {
+      subtotal += calcItemTotal(item.key, item.qty);
+    });
+    const total = subtotal + (isDeliveryChecked() ? deliveryFee : 0);
+
+    if (kickerEl) kickerEl.textContent = `TOTAL : ${total}€`;
+    titleEl.textContent = "ME FAIRE LIVRER";
+    if (imgEl) {
+      imgEl.onerror = () => {
+        imgEl.onerror = null;
+        imgEl.src = "/images/cart.webp";
+      };
+      imgEl.src = "/images/deliver.webp";
+      imgEl.alt = "Me faire livrer";
+    }
+    if (pricingEl) pricingEl.hidden = true;
+    if (qtyWrapEl) qtyWrapEl.hidden = true;
+    if (sheetCartEl) sheetCartEl.hidden = true;
+    if (sheetCheckoutEl) sheetCheckoutEl.hidden = true;
+    if (sheetSendEl) sheetSendEl.hidden = false;
+    if (btnAddCart) btnAddCart.hidden = true;
+
+    updateState();
   }
 
   function openModal() {
@@ -374,7 +529,7 @@
     sheet.addEventListener("transitionend", done);
     setTimeout(() => {
       if (!sheet.classList.contains("is-open")) sheet.hidden = true;
-    }, 320);
+    }, 360);
   }
 
   function bindGridButtons() {
@@ -392,8 +547,10 @@
       const btn = document.createElement("button");
       btn.type = "button";
       const isLastOdd = products.length % 2 === 1 && idx === products.length - 1;
-      btn.className = `item ${p.color_class}${p.is_span || isLastOdd ? " span" : ""}`;
+      const isRupture = p.status === "rupture";
+      btn.className = `item ${p.color_class}${p.is_span || isLastOdd ? " span" : ""}${isRupture ? " is-rupture" : ""}`;
       btn.dataset.product = p.slug;
+      btn.disabled = isRupture;
 
       const img = document.createElement("img");
       img.className = "item-img";
@@ -405,7 +562,14 @@
       strong.textContent = p.name;
 
       btn.append(img, strong);
-      btn.addEventListener("click", () => openProductSheet(p.slug));
+      if (isRupture) {
+        const badge = document.createElement("span");
+        badge.className = "rupture-stamp";
+        badge.textContent = "RUPTURE";
+        btn.appendChild(badge);
+      } else {
+        btn.addEventListener("click", () => openProductSheet(p.slug));
+      }
       gridEl.appendChild(btn);
     });
   }
@@ -433,18 +597,19 @@
         nextMap[p.slug] = p;
       });
       productsMap = nextMap;
+      // Retirer du sac les produits qui ne sont plus en stock
+      for (let i = cart.length - 1; i >= 0; i -= 1) {
+        const p = productsMap[cart[i].key];
+        if (!p || p.status === "rupture") cart.splice(i, 1);
+      }
       renderGrid(data.products);
+      renderCartBar();
     }
   }
 
-  // Remap fallback keys by slug when server isn't used
-  productsMap = {
-    coke: productsMap["COCAÏNE"],
-    keto: productsMap["KÉTAMINE"],
-    jaune: productsMap["JAUNE"],
-    filtrer: productsMap["FILTRER"],
-    ganja: productsMap["GANJA"],
-  };
+  loadSavedBag();
+  renderCartBar();
+
   document.querySelectorAll(".item[data-product]").forEach((btn) => {
     const slugMap = { "COCAÏNE": "coke", "KÉTAMINE": "keto", "JAUNE": "jaune", "FILTRER": "filtrer", "GANJA": "ganja" };
     if (slugMap[btn.dataset.product]) btn.dataset.product = slugMap[btn.dataset.product];
@@ -458,11 +623,26 @@
     })
     .catch(() => {});
 
+  shareBtn?.addEventListener("click", async () => {
+    playTone(680, 0.04);
+    const url = window.location.origin;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: document.title, url });
+        return;
+      } catch {}
+    }
+    navigator.clipboard?.writeText(url).catch(() => {});
+    shareBtn.textContent = "Lien copié ✓";
+    setTimeout(() => { shareBtn.textContent = "Partager"; }, 2000);
+  });
+
   cartBarEl?.addEventListener("click", openCartSheet);
 
   qtyMinusBtn?.addEventListener("click", () => {
     const p = productsMap[currentProductKey] || { min_qty: 1, step_qty: 1 };
     if (currentQty - p.step_qty >= p.min_qty) {
+      playTone(440, 0.03);
       currentQty -= p.step_qty;
       updateState();
     }
@@ -471,6 +651,7 @@
   qtyPlusBtn?.addEventListener("click", () => {
     const p = productsMap[currentProductKey] || { max_qty: 50, step_qty: 1 };
     if (currentQty + p.step_qty <= p.max_qty) {
+      playTone(580, 0.03);
       currentQty += p.step_qty;
       updateState();
     }
@@ -485,26 +666,50 @@
     } else {
       cart.push({ key: currentProductKey, name: p.name, img: p.image, qty: currentQty });
     }
+    playAddSfx();
     renderCartBar();
     closeSheet();
     pulseCartBar();
     showBagToast(`+${currentQty}g ${p.name} dans le sac ✓`);
   });
 
-  deliveryToggle?.addEventListener("change", updateState);
+  btnClearCart?.addEventListener("click", () => {
+    playTone(300, 0.05);
+    cart.length = 0;
+    renderCartBar();
+    closeSheet();
+  });
 
-  btnCopy?.addEventListener("click", () => {
-    const msg = buildOrderMessage();
-    navigator.clipboard?.writeText(msg).catch(() => {});
-    if (btnCopy) {
-      btnCopy.textContent = "Copié ✓";
-      setTimeout(() => {
-        if (btnCopy) btnCopy.textContent = "Copier";
-      }, 2000);
+  btnDeliver?.addEventListener("click", openSendSheet);
+  btnBackBag?.addEventListener("click", openCartSheet);
+
+  deliveryToggle?.addEventListener("change", () => {
+    playTone(deliveryToggle.checked ? 640 : 420, 0.035);
+    updateState();
+  });
+
+  deliveryPlaceInput?.addEventListener("input", () => {
+    saveBag();
+    if (mode === "cart") {
+      const msg = buildOrderMessage();
+      linkWa.href = withQueryText(baseWa, msg);
+      linkTg.href = withQueryText(baseTg, msg);
     }
   });
 
+  // Parallax léger sur l'image de fond
+  const bgArt = document.querySelector(".bg-art");
+  if (bgArt && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const moveBg = (clientX, clientY) => {
+      const x = ((clientX / window.innerWidth) - 0.5) * -14;
+      const y = ((clientY / window.innerHeight) - 0.5) * -14;
+      bgArt.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(1.06)`;
+    };
+    window.addEventListener("pointermove", (e) => moveBg(e.clientX, e.clientY), { passive: true });
+  }
+
   linkSnap?.addEventListener("click", () => {
+    playTone(720, 0.045);
     const msg = buildOrderMessage();
     navigator.clipboard?.writeText(msg).catch(() => {});
     if (snapSubEl) {

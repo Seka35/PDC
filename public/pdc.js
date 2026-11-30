@@ -23,7 +23,7 @@
 
   const mpImg = document.getElementById("mp-img");
   const mpTitle = document.getElementById("mp-title");
-  const mpEnabled = document.getElementById("mp-enabled");
+  const mpOnline = document.getElementById("mp-online");
   const mpName = document.getElementById("mp-name");
   const mpStep = document.getElementById("mp-step");
   const mpMax = document.getElementById("mp-max");
@@ -66,7 +66,8 @@
     (state.products || []).forEach((p) => {
       const card = document.createElement("button");
       card.type = "button";
-      card.className = `prod-card${p.enabled ? "" : " is-off"}`;
+      const st = p.status === "online" ? "online" : "rupture";
+      card.className = `prod-card${st !== "online" ? " is-off" : ""}`;
 
       const top = document.createElement("div");
       top.className = "prod-card-top";
@@ -74,8 +75,8 @@
       img.src = p.image;
       img.alt = p.name;
       const badge = document.createElement("span");
-      badge.className = `badge ${p.enabled ? "on" : "off"}`;
-      badge.textContent = p.enabled ? "En ligne" : "Masqué";
+      badge.className = `badge ${st === "online" ? "on" : "rupture"}`;
+      badge.textContent = st === "online" ? "En stock" : "Rupture";
       top.append(img, badge);
 
       const title = document.createElement("strong");
@@ -133,7 +134,7 @@
     editingProduct = p;
     mpImg.src = p.image;
     mpTitle.textContent = p.name;
-    mpEnabled.checked = Boolean(p.enabled);
+    mpOnline.checked = p.status === "online";
     mpName.value = p.name;
     mpStep.value = String(p.step_qty === 5 ? 5 : 1);
     mpMax.value = String(p.max_qty);
@@ -278,7 +279,7 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name: mpName.value.trim(),
-        enabled: mpEnabled.checked,
+        status: mpOnline.checked ? "online" : "rupture",
         min_qty: minQty,
         step_qty: step,
         max_qty: maxQty,

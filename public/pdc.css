@@ -231,6 +231,11 @@ h1 span { color: var(--cyan); }
   color: rgba(255, 255, 255, 0.6);
 }
 
+.badge.rupture {
+  background: rgba(255, 45, 95, 0.22);
+  color: #ff7a96;
+}
+
 .prod-card strong {
   font-family: var(--display);
   font-size: 1.3rem;

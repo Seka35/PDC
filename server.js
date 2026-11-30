@@ -32,6 +32,7 @@ db.exec(`
     color_class TEXT NOT NULL,
     is_span INTEGER NOT NULL DEFAULT 0,
     enabled INTEGER NOT NULL DEFAULT 1,
+    status TEXT NOT NULL DEFAULT 'online',
     min_qty INTEGER NOT NULL DEFAULT 1,
     step_qty INTEGER NOT NULL DEFAULT 1,
     max_qty INTEGER NOT NULL DEFAULT 50,
@@ -41,6 +42,13 @@ db.exec(`
     sort_order INTEGER NOT NULL DEFAULT 0
   );
 `);
+
+// Migration safe pour bases existantes
+const cols = db.prepare("PRAGMA table_info(products)").all().map((c) => c.name);
+if (!cols.includes("status")) {
+  db.exec("ALTER TABLE products ADD COLUMN status TEXT NOT NULL DEFAULT 'online'");
+  db.exec("UPDATE products SET status = CASE WHEN enabled = 1 THEN 'online' ELSE 'hidden' END");
+}
 
 function parsePriceList(val, fallback) {
   if (!val) return fallback;
@@ -188,9 +196,9 @@ function getSettings() {
   return out;
 }
 
-function getProducts(onlyEnabled) {
-  const sql = onlyEnabled
-    ? "SELECT * FROM products WHERE enabled = 1 ORDER BY sort_order ASC, id ASC"
+function getProducts(onlyVisible) {
+  const sql = onlyVisible
+    ? "SELECT * FROM products WHERE status != 'hidden' ORDER BY sort_order ASC, id ASC"
     : "SELECT * FROM products ORDER BY sort_order ASC, id ASC";
   return db
     .prepare(sql)
@@ -202,7 +210,8 @@ function getProducts(onlyEnabled) {
       image: row.image,
       color_class: row.color_class,
       is_span: Boolean(row.is_span),
-      enabled: Boolean(row.enabled),
+      enabled: row.status !== "hidden",
+      status: row.status || (row.enabled ? "online" : "hidden"),
       min_qty: row.min_qty,
       step_qty: row.step_qty,
       max_qty: row.max_qty,
@@ -384,7 +393,13 @@ app.put("/api/admin/products/:id", requireAdmin, (req, res) => {
 
   const body = req.body || {};
   const name = String(body.name ?? existing.name).trim() || existing.name;
-  const enabled = body.enabled !== undefined ? (body.enabled ? 1 : 0) : existing.enabled;
+  const allowedStatus = ["online", "rupture", "hidden"];
+  const status = allowedStatus.includes(body.status)
+    ? body.status
+    : body.enabled !== undefined
+      ? (body.enabled ? "online" : "hidden")
+      : (existing.status || "online");
+  const enabled = status !== "hidden" ? 1 : 0;
   const minQty = Math.max(1, Number(body.min_qty ?? existing.min_qty) || 1);
   const stepQty = Math.max(1, Number(body.step_qty ?? existing.step_qty) || 1);
   const maxQty = Math.max(minQty, Number(body.max_qty ?? existing.max_qty) || minQty);
@@ -420,9 +435,9 @@ app.put("/api/admin/products/:id", requireAdmin, (req, res) => {
 
   db.prepare(`
     UPDATE products
-    SET name = ?, enabled = ?, min_qty = ?, step_qty = ?, max_qty = ?, presets = ?, tiers_json = ?, note = ?
+    SET name = ?, enabled = ?, status = ?, min_qty = ?, step_qty = ?, max_qty = ?, presets = ?, tiers_json = ?, note = ?
     WHERE id = ?
-  `).run(name, enabled, minQty, stepQty, maxQty, presets, JSON.stringify(tiers), note, id);
+  `).run(name, enabled, status, minQty, stepQty, maxQty, presets, JSON.stringify(tiers), note, id);
 
   const updated = getProducts(false).find((p) => p.id === id);
   return res.json({ ok: true, product: updated });
