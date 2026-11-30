@@ -6,134 +6,255 @@
   const loginErr = document.getElementById("login-err");
   const btnLogout = document.getElementById("btn-logout");
 
-  const settingsForm = document.getElementById("settings-form");
-  const settingsStatus = document.getElementById("settings-status");
+  const sumShopName = document.getElementById("sum-shop-name");
+  const sumDelivery = document.getElementById("sum-delivery");
+  const sumTagline = document.getElementById("sum-tagline");
   const productsList = document.getElementById("products-list");
 
-  function tiersToText(tiers) {
-    return (tiers || []).map((t) => `${t.qty}:${t.price}`).join(", ");
+  const modalShop = document.getElementById("modal-shop");
+  const modalSocial = document.getElementById("modal-social");
+  const modalProduct = document.getElementById("modal-product");
+  const formShop = document.getElementById("form-shop");
+  const formSocial = document.getElementById("form-social");
+  const formProduct = document.getElementById("form-product");
+  const statusShop = document.getElementById("status-shop");
+  const statusSocial = document.getElementById("status-social");
+  const statusProduct = document.getElementById("status-product");
+
+  const mpImg = document.getElementById("mp-img");
+  const mpTitle = document.getElementById("mp-title");
+  const mpEnabled = document.getElementById("mp-enabled");
+  const mpName = document.getElementById("mp-name");
+  const mpStep = document.getElementById("mp-step");
+  const mpMax = document.getElementById("mp-max");
+  const mpNote = document.getElementById("mp-note");
+  const mpTiers = document.getElementById("mp-tiers");
+  const mpAddTier = document.getElementById("mp-add-tier");
+
+  let state = { settings: {}, products: [] };
+  let editingProduct = null;
+
+  function openModal(el) {
+    if (el) el.hidden = false;
   }
 
-  function parseTiersText(text) {
-    return String(text || "")
-      .split(",")
-      .map((part) => part.trim())
-      .filter(Boolean)
-      .map((part) => {
-        const [q, p] = part.split(":").map((n) => Number(n.trim()));
-        return { qty: q, price: p };
-      })
-      .filter((t) => Number.isFinite(t.qty) && t.qty > 0 && Number.isFinite(t.price) && t.price >= 0);
+  function closeModal(el) {
+    if (el) el.hidden = true;
   }
 
-  function renderProducts(products) {
+  document.querySelectorAll(".modal [data-close]").forEach((btn) => {
+    btn.addEventListener("click", () => closeModal(btn.closest(".modal")));
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      document.querySelectorAll(".modal").forEach((m) => { m.hidden = true; });
+    }
+  });
+
+  function renderSummary() {
+    const s = state.settings || {};
+    if (sumShopName) sumShopName.textContent = s.shop_name || "PDC QUIMPER";
+    if (sumDelivery) {
+      sumDelivery.textContent = `${s.delivery_city || "Quimper"} · +${s.delivery_fee || 0}€ hors ville`;
+    }
+    if (sumTagline) sumTagline.textContent = s.shop_tagline || "";
+  }
+
+  function renderProducts() {
     productsList.replaceChildren();
-    products.forEach((p) => {
-      const card = document.createElement("form");
-      card.className = "adm-card";
+    (state.products || []).forEach((p) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = `prod-card${p.enabled ? "" : " is-off"}`;
 
-      const head = document.createElement("div");
-      head.className = "prod-head";
-
-      const headLeft = document.createElement("div");
-      headLeft.className = "prod-head-left";
+      const top = document.createElement("div");
+      top.className = "prod-card-top";
       const img = document.createElement("img");
       img.src = p.image;
       img.alt = p.name;
+      const badge = document.createElement("span");
+      badge.className = `badge ${p.enabled ? "on" : "off"}`;
+      badge.textContent = p.enabled ? "En ligne" : "Masqué";
+      top.append(img, badge);
+
       const title = document.createElement("strong");
       title.textContent = p.name;
-      headLeft.append(img, title);
 
-      const enableLabel = document.createElement("label");
-      enableLabel.className = "prod-enable";
-      const enableInput = document.createElement("input");
-      enableInput.type = "checkbox";
-      enableInput.name = "enabled";
-      enableInput.checked = Boolean(p.enabled);
-      const enableText = document.createElement("span");
-      enableText.textContent = "Actif";
-      enableLabel.append(enableInput, enableText);
+      const prices = document.createElement("div");
+      prices.className = "prod-prices";
+      prices.textContent = (p.tiers || []).map((t) => `${t.price}€ (${t.qty}g)`).join(" · ");
 
-      head.append(headLeft, enableLabel);
+      const meta = document.createElement("div");
+      meta.className = "prod-meta";
+      meta.textContent = `Max ${p.max_qty}g · +${p.step_qty}g${p.note ? ` · ${p.note}` : ""}`;
 
-      const grid = document.createElement("div");
-      grid.className = "adm-grid";
-
-      const fields = [
-        { label: "Nom affiché", name: "name", type: "text", val: p.name },
-        { label: "Condition (note)", name: "note", type: "text", val: p.note || "" },
-        { label: "Min (g)", name: "min_qty", type: "number", val: p.min_qty },
-        { label: "Pas (g)", name: "step_qty", type: "number", val: p.step_qty },
-        { label: "Max (g)", name: "max_qty", type: "number", val: p.max_qty },
-        { label: "Raccourcis (ex: 1,2,3,5)", name: "presets", type: "text", val: (p.presets || []).join(",") },
-        { label: "Paliers qté:prix (ex: 1:40, 2:70, 3:100)", name: "tiers", type: "text", val: tiersToText(p.tiers), full: true },
-      ];
-
-      fields.forEach((f) => {
-        const lbl = document.createElement("label");
-        if (f.full) lbl.className = "full";
-        const sp = document.createElement("span");
-        sp.textContent = f.label;
-        const inp = document.createElement("input");
-        inp.type = f.type;
-        inp.name = f.name;
-        inp.value = f.val;
-        if (f.type === "number") inp.min = "1";
-        lbl.append(sp, inp);
-        grid.appendChild(lbl);
-      });
-
-      const footer = document.createElement("div");
-      footer.className = "adm-row-end";
-      const status = document.createElement("span");
-      status.className = "adm-status";
-      const saveBtn = document.createElement("button");
-      saveBtn.type = "submit";
-      saveBtn.className = "btn-primary";
-      saveBtn.textContent = "Enregistrer";
-      footer.append(status, saveBtn);
-
-      card.append(head, grid, footer);
-
-      card.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        status.textContent = "Enregistrement...";
-        const fd = new FormData(card);
-        const tiers = parseTiersText(fd.get("tiers"));
-        if (tiers.length === 0) {
-          status.textContent = "Format paliers invalide (ex: 1:60)";
-          return;
-        }
-        const payload = {
-          name: fd.get("name"),
-          enabled: enableInput.checked,
-          min_qty: Number(fd.get("min_qty")),
-          step_qty: Number(fd.get("step_qty")),
-          max_qty: Number(fd.get("max_qty")),
-          presets: String(fd.get("presets") || ""),
-          tiers,
-          note: fd.get("note"),
-        };
-
-        const res = await fetch(`/api/admin/products/${p.id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (res.ok) {
-          const data = await res.json();
-          title.textContent = data.product.name;
-          status.textContent = "Sauvegardé ✓";
-          setTimeout(() => { status.textContent = ""; }, 2000);
-        } else {
-          const err = await res.json().catch(() => ({}));
-          status.textContent = err.error || "Erreur";
-        }
-      });
-
+      card.append(top, title, prices, meta);
+      card.addEventListener("click", () => openProductModal(p));
       productsList.appendChild(card);
     });
   }
+
+  function addTierRow(qty = "", price = "") {
+    const row = document.createElement("div");
+    row.className = "tier-row";
+
+    const qInput = document.createElement("input");
+    qInput.type = "number";
+    qInput.min = "1";
+    qInput.placeholder = "Qté";
+    qInput.value = qty;
+
+    const gLabel = document.createElement("span");
+    gLabel.textContent = "g =";
+
+    const pInput = document.createElement("input");
+    pInput.type = "number";
+    pInput.min = "0";
+    pInput.placeholder = "Prix";
+    pInput.value = price;
+
+    const eLabel = document.createElement("span");
+    eLabel.textContent = "€";
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "tier-del";
+    delBtn.textContent = "✕";
+    delBtn.addEventListener("click", () => {
+      if (mpTiers.children.length > 1) row.remove();
+    });
+
+    row.append(qInput, gLabel, pInput, eLabel, delBtn);
+    mpTiers.appendChild(row);
+  }
+
+  function openProductModal(p) {
+    editingProduct = p;
+    mpImg.src = p.image;
+    mpTitle.textContent = p.name;
+    mpEnabled.checked = Boolean(p.enabled);
+    mpName.value = p.name;
+    mpStep.value = String(p.step_qty === 5 ? 5 : 1);
+    mpMax.value = String(p.max_qty);
+    mpNote.value = p.note || "";
+    statusProduct.textContent = "";
+
+    mpTiers.replaceChildren();
+    (p.tiers || []).forEach((t) => addTierRow(t.qty, t.price));
+    openModal(modalProduct);
+  }
+
+  mpAddTier?.addEventListener("click", () => addTierRow("", ""));
+
+  document.getElementById("open-shop-modal")?.addEventListener("click", () => {
+    const s = state.settings || {};
+    formShop.elements.shop_name.value = s.shop_name || "";
+    formShop.elements.delivery_city.value = s.delivery_city || "";
+    formShop.elements.delivery_fee.value = s.delivery_fee || "0";
+    statusShop.textContent = "";
+    openModal(modalShop);
+  });
+
+  document.getElementById("open-social-modal")?.addEventListener("click", () => {
+    const s = state.settings || {};
+    formSocial.elements.shop_tagline.value = s.shop_tagline || "";
+    formSocial.elements.snapchat_url.value = s.snapchat_url || "";
+    formSocial.elements.whatsapp_url.value = s.whatsapp_url || "";
+    formSocial.elements.telegram_url.value = s.telegram_url || "";
+    formSocial.elements.legal_notice.value = s.legal_notice || "";
+    statusSocial.textContent = "";
+    openModal(modalSocial);
+  });
+
+  async function saveSettings(form, statusEl, modalEl) {
+    statusEl.textContent = "Enregistrement...";
+    const fd = new FormData(form);
+    const payload = Object.fromEntries(fd.entries());
+    const res = await fetch("/api/admin/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      state.settings = data.settings;
+      renderSummary();
+      closeModal(modalEl);
+    } else {
+      statusEl.textContent = "Erreur";
+    }
+  }
+
+  formShop?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    saveSettings(formShop, statusShop, modalShop);
+  });
+
+  formSocial?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    saveSettings(formSocial, statusSocial, modalSocial);
+  });
+
+  formProduct?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!editingProduct) return;
+
+    const tiers = [];
+    mpTiers.querySelectorAll(".tier-row").forEach((row) => {
+      const inputs = row.querySelectorAll("input");
+      const qty = Number(inputs[0].value);
+      const price = Number(inputs[1].value);
+      if (Number.isFinite(qty) && qty > 0 && Number.isFinite(price) && price >= 0) {
+        tiers.push({ qty, price });
+      }
+    });
+    if (tiers.length === 0) {
+      statusProduct.textContent = "Ajoute au moins 1 tarif";
+      return;
+    }
+    tiers.sort((a, b) => a.qty - b.qty);
+
+    const step = Number(mpStep.value) || 1;
+    const minQty = Math.min(...tiers.map((t) => t.qty));
+    const maxQty = Math.max(minQty, Number(mpMax.value) || minQty);
+
+    // Build clean 1-tap presets automatically
+    const presetSet = new Set(tiers.map((t) => t.qty));
+    let q = minQty;
+    while (presetSet.size < 4 && q <= maxQty) {
+      presetSet.add(q);
+      q += step;
+    }
+    const presets = [...presetSet].filter((v) => v >= minQty && v <= maxQty).sort((a, b) => a - b).slice(0, 4);
+
+    statusProduct.textContent = "Enregistrement...";
+    const res = await fetch(`/api/admin/products/${editingProduct.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: mpName.value.trim(),
+        enabled: mpEnabled.checked,
+        min_qty: minQty,
+        step_qty: step,
+        max_qty: maxQty,
+        presets,
+        tiers,
+        note: mpNote.value.trim(),
+      }),
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      const idx = state.products.findIndex((x) => x.id === data.product.id);
+      if (idx !== -1) state.products[idx] = data.product;
+      renderProducts();
+      closeModal(modalProduct);
+    } else {
+      const err = await res.json().catch(() => ({}));
+      statusProduct.textContent = err.error || "Erreur";
+    }
+  });
 
   async function loadDashboard() {
     const res = await fetch("/api/admin/data", { cache: "no-store" });
@@ -142,15 +263,11 @@
       dashView.hidden = true;
       return;
     }
-    const data = await res.json();
+    state = await res.json();
     loginView.hidden = true;
     dashView.hidden = false;
-
-    for (const [k, v] of Object.entries(data.settings || {})) {
-      const inp = settingsForm.elements.namedItem(k);
-      if (inp) inp.value = v;
-    }
-    renderProducts(data.products || []);
+    renderSummary();
+    renderProducts();
   }
 
   loginForm?.addEventListener("submit", async (e) => {
@@ -175,24 +292,6 @@
     await fetch("/api/admin/logout", { method: "POST" });
     loginView.hidden = false;
     dashView.hidden = true;
-  });
-
-  settingsForm?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    settingsStatus.textContent = "Enregistrement...";
-    const fd = new FormData(settingsForm);
-    const payload = Object.fromEntries(fd.entries());
-    const res = await fetch("/api/admin/settings", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    if (res.ok) {
-      settingsStatus.textContent = "Sauvegardé ✓";
-      setTimeout(() => { settingsStatus.textContent = ""; }, 2000);
-    } else {
-      settingsStatus.textContent = "Erreur";
-    }
   });
 
   loadDashboard();

@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>PDC — Admin</title>
+  <title>PDC — Gestion</title>
   <link rel="icon" href="/images/logo.webp" type="image/webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Orbitron:wght@600;700;800&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/pdc.css?v=1" />
+  <link rel="stylesheet" href="/pdc.css?v=3" />
 </head>
 <body>
   <div class="adm-bg"></div>
@@ -17,80 +17,183 @@
     <!-- Login -->
     <section class="adm-card adm-login" id="login-view">
       <img class="adm-logo" src="/images/logo.webp" alt="PDC" />
-      <h1>ADMIN <span>/pdc</span></h1>
-      <p class="adm-sub">Entre le mot de passe défini dans <code>.env</code>.</p>
+      <h1>ESPACE <span>ADMIN</span></h1>
+      <p class="adm-sub">Entre ton mot de passe pour gérer la boutique.</p>
       <form id="login-form">
-        <input type="password" id="login-pwd" placeholder="Mot de passe admin" autocomplete="current-password" required />
-        <button type="submit" class="btn-primary">Se connecter</button>
+        <input type="password" id="login-pwd" placeholder="Mot de passe" autocomplete="current-password" required />
+        <button type="submit" class="btn-primary">Entrer</button>
         <p class="adm-err" id="login-err" hidden></p>
       </form>
-      <a class="adm-back" href="/">← Retour au site</a>
+      <a class="adm-back" href="/">← Retour à la boutique</a>
     </section>
 
     <!-- Dashboard -->
     <section class="adm-dash" id="dash-view" hidden>
       <header class="adm-header">
-        <div>
-          <h1>PANEL <span>PDC</span></h1>
-          <p class="adm-sub">Gestion en direct (SQLite)</p>
+        <div class="adm-brand">
+          <img src="/images/logo.webp" alt="PDC" />
+          <div>
+            <h1>MA BOUTIQUE <span>PDC</span></h1>
+            <p class="adm-sub">Clique sur une carte pour la modifier</p>
+          </div>
         </div>
         <div class="adm-header-actions">
           <a class="btn-ghost" href="/" target="_blank">Voir le site ↗</a>
-          <button type="button" class="btn-ghost" id="btn-logout">Déconnexion</button>
+          <button type="button" class="btn-ghost" id="btn-logout">Quitter</button>
         </div>
       </header>
 
-      <!-- Settings -->
-      <form class="adm-card" id="settings-form">
-        <h2>GÉNÉRAL &amp; RÉSEAUX</h2>
-        <div class="adm-grid">
-          <label>
-            <span>Nom du shop</span>
-            <input type="text" name="shop_name" required />
-          </label>
-          <label>
-            <span>Tagline</span>
-            <input type="text" name="shop_tagline" />
-          </label>
-          <label>
-            <span>Ville (livraison)</span>
-            <input type="text" name="delivery_city" required />
-          </label>
-          <label>
-            <span>Frais hors ville (€)</span>
-            <input type="number" name="delivery_fee" min="0" step="1" required />
-          </label>
-          <label class="full">
-            <span>URL Snapchat</span>
-            <input type="url" name="snapchat_url" />
-          </label>
-          <label class="full">
-            <span>URL WhatsApp</span>
-            <input type="url" name="whatsapp_url" />
-          </label>
-          <label class="full">
-            <span>URL Telegram</span>
-            <input type="url" name="telegram_url" />
-          </label>
-          <label class="full">
-            <span>Mention légale (footer)</span>
-            <input type="text" name="legal_notice" />
-          </label>
-        </div>
-        <div class="adm-row-end">
-          <span class="adm-status" id="settings-status"></span>
-          <button type="submit" class="btn-primary">Enregistrer les paramètres</button>
-        </div>
-      </form>
+      <!-- Quick summary cards -->
+      <div class="summary-grid">
+        <button type="button" class="summary-card" id="open-shop-modal">
+          <div class="summary-top">
+            <span class="summary-kicker">BOUTIQUE &amp; LIVRAISON</span>
+            <span class="edit-pill">Modifier</span>
+          </div>
+          <strong id="sum-shop-name">PDC QUIMPER</strong>
+          <p id="sum-delivery">Quimper · +10€ hors ville</p>
+        </button>
 
-      <!-- Products -->
-      <section class="adm-products">
-        <h2>PRODUITS &amp; TARIFS</h2>
-        <div id="products-list" class="adm-prod-list"></div>
-      </section>
+        <button type="button" class="summary-card" id="open-social-modal">
+          <div class="summary-top">
+            <span class="summary-kicker">RÉSEAUX &amp; TEXTES</span>
+            <span class="edit-pill">Modifier</span>
+          </div>
+          <strong>Snap · WhatsApp · Telegram</strong>
+          <p id="sum-tagline">QUIMPER · DISCRET · RAPIDE</p>
+        </button>
+      </div>
+
+      <h2 class="section-title">MES PRODUITS</h2>
+      <div id="products-list" class="prod-grid"></div>
     </section>
   </main>
 
-  <script src="/pdc.js?v=1"></script>
+  <!-- Modal Boutique & Livraison -->
+  <div class="modal" id="modal-shop" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <form class="modal-panel" id="form-shop">
+      <div class="modal-head">
+        <h3>Boutique &amp; Livraison</h3>
+        <button type="button" class="modal-x" data-close aria-label="Fermer">✕</button>
+      </div>
+      <div class="modal-fields">
+        <label>
+          <span>Nom du shop</span>
+          <input type="text" name="shop_name" required />
+        </label>
+        <label>
+          <span>Ville (sans frais)</span>
+          <input type="text" name="delivery_city" required />
+        </label>
+        <label>
+          <span>Frais hors ville (€)</span>
+          <input type="number" name="delivery_fee" min="0" step="1" required />
+        </label>
+      </div>
+      <div class="modal-foot">
+        <span class="modal-status" id="status-shop"></span>
+        <button type="submit" class="btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal Réseaux & Textes -->
+  <div class="modal" id="modal-social" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <form class="modal-panel" id="form-social">
+      <div class="modal-head">
+        <h3>Réseaux &amp; Textes</h3>
+        <button type="button" class="modal-x" data-close aria-label="Fermer">✕</button>
+      </div>
+      <div class="modal-fields">
+        <label>
+          <span>Slogan (sous le logo)</span>
+          <input type="text" name="shop_tagline" />
+        </label>
+        <label>
+          <span>Lien Snapchat</span>
+          <input type="url" name="snapchat_url" />
+        </label>
+        <label>
+          <span>Lien WhatsApp</span>
+          <input type="url" name="whatsapp_url" />
+        </label>
+        <label>
+          <span>Lien Telegram</span>
+          <input type="url" name="telegram_url" />
+        </label>
+        <label>
+          <span>Texte tout en bas</span>
+          <input type="text" name="legal_notice" />
+        </label>
+      </div>
+      <div class="modal-foot">
+        <span class="modal-status" id="status-social"></span>
+        <button type="submit" class="btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal Produit -->
+  <div class="modal" id="modal-product" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <form class="modal-panel" id="form-product">
+      <div class="modal-head">
+        <div class="modal-prod-title">
+          <img id="mp-img" src="/images/coke.webp" alt="" />
+          <h3 id="mp-title">Produit</h3>
+        </div>
+        <button type="button" class="modal-x" data-close aria-label="Fermer">✕</button>
+      </div>
+
+      <div class="modal-fields">
+        <label class="switch-row">
+          <span>Afficher ce produit sur le site</span>
+          <input type="checkbox" id="mp-enabled" />
+          <span class="switch-pill" aria-hidden="true"></span>
+        </label>
+
+        <label>
+          <span>Nom du produit</span>
+          <input type="text" id="mp-name" required />
+        </label>
+
+        <div class="two-cols">
+          <label>
+            <span>Boutons + / −</span>
+            <select id="mp-step">
+              <option value="1">De 1g en 1g</option>
+              <option value="5">De 5g en 5g</option>
+            </select>
+          </label>
+          <label>
+            <span>Maximum par commande (g)</span>
+            <input type="number" id="mp-max" min="1" max="500" required />
+          </label>
+        </div>
+
+        <div class="tiers-block">
+          <div class="tiers-head">
+            <span>Tarifs (grammes → prix)</span>
+            <button type="button" class="btn-small" id="mp-add-tier">+ Ajouter un tarif</button>
+          </div>
+          <div id="mp-tiers" class="tiers-list"></div>
+        </div>
+
+        <label>
+          <span>Petite note (optionnel)</span>
+          <input type="text" id="mp-note" placeholder="Ex: Prix non dégressif, 3g max..." />
+        </label>
+      </div>
+
+      <div class="modal-foot">
+        <span class="modal-status" id="status-product"></span>
+        <button type="submit" class="btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="/pdc.js?v=2"></script>
 </body>
 </html>
