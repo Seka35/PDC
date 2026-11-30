@@ -16,6 +16,7 @@
   const qtyPresetsEl = document.getElementById("qty-presets");
   const qtyValEl = document.getElementById("qty-val");
   const qtyPriceEl = document.getElementById("qty-price");
+  const qtySaveEl = document.getElementById("qty-save");
   const qtyMinusBtn = document.getElementById("qty-minus");
   const qtyPlusBtn = document.getElementById("qty-plus");
   const btnAddCart = document.getElementById("btn-add-cart");
@@ -29,6 +30,7 @@
   const sheetSendEl = document.getElementById("sheet-send");
   const cartItemsEl = document.getElementById("cart-items");
   const cartTotalPriceEl = document.getElementById("cart-total-price");
+  const cartSaveEl = document.getElementById("cart-save");
   const btnClearCart = document.getElementById("btn-clear-cart");
   const btnDeliver = document.getElementById("btn-deliver");
   const btnBackBag = document.getElementById("btn-back-bag");
@@ -151,6 +153,13 @@
     } catch {}
   }
 
+  function getFullPrice(product, qty) {
+    if (!product || !Array.isArray(product.tiers) || product.tiers.length === 0) return 0;
+    const base = [...product.tiers].sort((a, b) => a.qty - b.qty)[0];
+    if (!base || base.qty <= 0) return 0;
+    return Math.round((qty / base.qty) * base.price);
+  }
+
   function calcItemTotal(key, qty) {
     const p = productsMap[key];
     if (!p || !Array.isArray(p.tiers) || p.tiers.length === 0) return 0;
@@ -271,11 +280,15 @@
     if (!cartItemsEl) return;
     cartItemsEl.replaceChildren();
     let subtotal = 0;
+    let totalSaved = 0;
 
     cart.forEach((item, idx) => {
       const p = productsMap[item.key] || { min_qty: 1, step_qty: 1, max_qty: 50 };
       const itemTotal = calcItemTotal(item.key, item.qty);
+      const itemFull = getFullPrice(p, item.qty);
+      const itemSaved = Math.max(0, itemFull - itemTotal);
       subtotal += itemTotal;
+      totalSaved += itemSaved;
 
       const row = document.createElement("div");
       row.className = "cart-item-row";
@@ -332,8 +345,16 @@
 
       miniQty.append(minusBtn, qtySpan, plusBtn);
 
+      const priceWrap = document.createElement("span");
+      priceWrap.className = "cart-item-prices";
+      if (itemSaved > 0) {
+        const strike = document.createElement("s");
+        strike.textContent = `${itemFull}€`;
+        priceWrap.appendChild(strike);
+      }
       const price = document.createElement("strong");
       price.textContent = `${itemTotal}€`;
+      priceWrap.appendChild(price);
 
       const removeBtn = document.createElement("button");
       removeBtn.type = "button";
@@ -351,12 +372,25 @@
         }
       });
 
-      right.append(miniQty, price, removeBtn);
+      right.append(miniQty, priceWrap, removeBtn);
       row.append(left, right);
       cartItemsEl.appendChild(row);
     });
 
     const total = subtotal + (isDeliveryChecked() ? deliveryFee : 0);
+    if (cartSaveEl) {
+      if (totalSaved > 0) {
+        cartSaveEl.replaceChildren();
+        const strike = document.createElement("s");
+        strike.textContent = `${total + totalSaved}€`;
+        const badge = document.createElement("em");
+        badge.textContent = `-${totalSaved}€`;
+        cartSaveEl.append(strike, badge);
+        cartSaveEl.hidden = false;
+      } else {
+        cartSaveEl.hidden = true;
+      }
+    }
     if (cartTotalPriceEl) cartTotalPriceEl.textContent = `${total}€`;
   }
 
@@ -368,6 +402,21 @@
       const total = calcItemTotal(currentProductKey, currentQty);
 
       if (qtyValEl) qtyValEl.textContent = `${currentQty}g`;
+      if (qtySaveEl) {
+        const fullPrice = getFullPrice(p, currentQty);
+        const saved = fullPrice - total;
+        if (saved > 0) {
+          qtySaveEl.replaceChildren();
+          const strike = document.createElement("s");
+          strike.textContent = `${fullPrice}€`;
+          const badge = document.createElement("em");
+          badge.textContent = `-${saved}€`;
+          qtySaveEl.append(strike, badge);
+          qtySaveEl.hidden = false;
+        } else {
+          qtySaveEl.hidden = true;
+        }
+      }
       if (qtyPriceEl) {
         const nextText = `${total}€`;
         if (qtyPriceEl.textContent !== nextText) {
@@ -411,7 +460,21 @@
       (p.tiers || []).forEach((t) => {
         const line = document.createElement("div");
         line.className = "sheet-price-line";
-        line.textContent = `${t.price}€ · ${t.qty}g`;
+        const mainText = document.createElement("span");
+        mainText.textContent = `${t.price}€ · ${t.qty}g`;
+        line.appendChild(mainText);
+
+        const fullPrice = getFullPrice(p, t.qty);
+        const saved = fullPrice - t.price;
+        if (saved > 0) {
+          const strike = document.createElement("s");
+          strike.className = "tier-strike";
+          strike.textContent = `${fullPrice}€`;
+          const badge = document.createElement("span");
+          badge.className = "tier-save";
+          badge.textContent = `-${saved}€`;
+          line.append(strike, badge);
+        }
         pricingEl.appendChild(line);
       });
       if (p.note) {

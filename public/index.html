@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Orbitron:wght@600;700;800&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=41" />
+  <link rel="stylesheet" href="/styles.css?v=43" />
 </head>
 <body
   data-snap="__SNAPCHAT_URL__"
@@ -113,7 +113,10 @@
           </div>
           <div class="qty-total">
             <small>TOTAL</small>
-            <strong id="qty-price">60€</strong>
+            <div class="qty-total-nums">
+              <span class="qty-save" id="qty-save" hidden></span>
+              <strong id="qty-price">60€</strong>
+            </div>
           </div>
         </div>
       </div>
@@ -124,6 +127,7 @@
           <button type="button" class="btn-clear-cart" id="btn-clear-cart">Vider le sac</button>
           <div class="cart-total-right">
             <span>TOTAL DU SAC</span>
+            <span class="qty-save" id="cart-save" hidden></span>
             <strong id="cart-total-price">0€</strong>
           </div>
         </div>
@@ -180,6 +184,6 @@
     </div>
   </div>
 
-  <script src="/app.js?v=30"></script>
+  <script src="/app.js?v=32"></script>
 </body>
 </html>
