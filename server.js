@@ -308,6 +308,10 @@ const indexTemplate = fs.readFileSync(
 
 const app = express();
 app.use(express.json({ limit: "256kb" }));
+app.use((_req, res, next) => {
+  res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
+  next();
+});
 
 app.get("/health", (_req, res) => {
   res.status(200).send("ok");
